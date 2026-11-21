@@ -1,4 +1,23 @@
-export type StaffRole = 'owner' | 'manajer' | 'kasir' | 'barista' | 'waiter';
+export type StaffRole = 'owner' | 'manager' | 'cashier' | 'barista' | 'waiter';
+export type UserRole = 'customer' | 'cashier' | 'barista' | 'manager' | 'owner';
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  username?: string;
+  phone: string;
+  role: UserRole;
+  roleTitle: string;
+  avatarUrl?: string;
+  pin?: string;
+  passwordHash?: string;
+  shift?: 'Pagi' | 'Siang' | 'Penuh';
+  active: boolean;
+  createdAt: string;
+  loyaltyPoints?: number;
+  favoriteItems?: string[];
+}
 
 export interface Staff {
   id: string;
@@ -59,7 +78,7 @@ export interface CartItem {
 
 export type OrderStatus = 'menunggu' | 'proses' | 'siap' | 'selesai' | 'void';
 export type ServiceType = 'dine-in' | 'takeaway';
-export type PaymentMethod = 'qris' | 'kasir' | 'va' | 'ewallet';
+export type PaymentMethod = 'qris' | 'kasir' | 'va' | 'ewallet' | 'cash' | 'card';
 
 export interface Order {
   id: string;
@@ -74,16 +93,20 @@ export interface Order {
   serviceCharge: number;
   discount: number;
   total: number;
+  cashReceived?: number;
+  cashChange?: number;
   paymentMethod: PaymentMethod;
   paymentStatus: 'lunas' | 'belum_bayar';
   status: OrderStatus;
   createdAt: string;
   timeElapsed?: string;
   cashierName?: string;
+  baristaName?: string;
   notes?: string;
   voidReason?: string;
   voidTimestamp?: string;
   voidAuthorizedBy?: string;
+  priority?: boolean;
 }
 
 export type TableZone = 'indoor' | 'outdoor' | 'mezzanine';
