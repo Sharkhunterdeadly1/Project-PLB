@@ -652,7 +652,7 @@ export const INITIAL_VOID_LOGS: VoidAuditLog[] = [
 ];
 
 export const INITIAL_SETTINGS: CafeSettings = {
-  storeName: 'Brew & Bloom Café',
+  storeName: 'Linna Food•Drink',
   tagline: 'A Little Pause, A Lot of Happiness',
   phone: '+62 821-4567-8900',
   email: 'hello@brewandbloom.id',

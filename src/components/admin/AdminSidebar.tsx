@@ -54,12 +54,16 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpenMobile, onClos
           {/* Logo & Brand Header */}
           <div className="px-space-lg py-5 flex items-center justify-between border-b border-surface-container-high/60">
             <Link to="/admin" className="flex items-center gap-space-sm group">
-              <div className="w-10 h-10 rounded-xl bg-secondary-container flex items-center justify-center text-on-secondary-container shadow-[0_2px_8px_-2px_rgba(90,56,37,0.04)] group-hover:scale-105 transition-transform">
-                <span className="material-symbols-outlined text-[22px]">local_florist</span>
+              <div className="w-10 h-10 rounded-full p-0.5 bg-gradient-to-tr from-amber-500 via-rose-500 to-fuchsia-600 shadow-md group-hover:scale-105 transition-transform flex items-center justify-center">
+                <img
+                  src="/linna-logo.png"
+                  alt="Linna Food•Drink"
+                  className="w-full h-full rounded-full object-cover bg-black"
+                />
               </div>
               <div className="flex flex-col min-w-0">
                 <span className="font-headline-sm text-headline-sm text-primary tracking-tight truncate">
-                  Brew &amp; Bloom
+                  Linna Food•Drink
                 </span>
                 <span className="font-label-sm text-[11px] text-secondary uppercase tracking-wider font-bold">
                   Admin Back-Office

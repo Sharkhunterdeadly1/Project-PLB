@@ -1,463 +1,267 @@
 import React, { useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { useCafe } from '../../context/CafeContext';
+
+interface DemoCredential {
+  role: string;
+  label: string;
+  email: string;
+  password: string;
+  color: string;
+  icon: string;
+}
+
+const DEMO_CREDENTIALS: DemoCredential[] = [
+  { role: 'customer', label: 'Pelanggan', email: 'pelanggan@brewandbloom.id', password: 'password123', color: 'bg-emerald-500 hover:bg-emerald-600', icon: 'person' },
+  { role: 'cashier',  label: 'Kasir',     email: 'kasir@brewandbloom.id',     password: '1234',        color: 'bg-blue-500 hover:bg-blue-600',    icon: 'point_of_sale' },
+  { role: 'barista',  label: 'Barista',   email: 'barista@brewandbloom.id',   password: '4412',        color: 'bg-amber-500 hover:bg-amber-600',  icon: 'coffee' },
+  { role: 'manager',  label: 'Manager',   email: 'manager@brewandbloom.id',   password: '9901',        color: 'bg-violet-500 hover:bg-violet-600',icon: 'manage_accounts' },
+  { role: 'owner',    label: 'Owner',     email: 'owner@brewandbloom.id',     password: '8821',        color: 'bg-rose-500 hover:bg-rose-600',    icon: 'star' },
+];
 
 export const LoginPage: React.FC = () => {
-  const { loginCustomer, loginStaff, isLoading } = useAuth();
-  const { addToast } = useCafe();
   const navigate = useNavigate();
-  const location = useLocation();
+  const { loginCustomer, loginStaff, isLoading } = useAuth();
 
-  const from = (location.state as any)?.from?.pathname || '/';
+  const [email, setEmail]       = useState('');
+  const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(false);
+  const [showPass, setShowPass] = useState(false);
+  const [error, setError]       = useState('');
+  const [loading, setLoading]   = useState(false);
 
-  const [activeTab, setActiveTab] = useState<'customer' | 'staff'>('customer');
-
-  // Customer Form State
-  const [customerEmail, setCustomerEmail] = useState('');
-  const [customerPassword, setCustomerPassword] = useState('');
-  const [showCustomerPass, setShowCustomerPass] = useState(false);
-  const [customerRemember, setCustomerRemember] = useState(true);
-  const [customerError, setCustomerError] = useState('');
-
-  // Staff Form State
-  const [staffIdentifier, setStaffIdentifier] = useState('');
-  const [staffSecret, setStaffSecret] = useState('');
-  const [showStaffSecret, setShowStaffSecret] = useState(false);
-  const [staffRemember, setStaffRemember] = useState(true);
-  const [staffError, setStaffError] = useState('');
-
-  // Quick Demo Autofill Helper
-  const handleQuickDemoFill = (role: 'customer' | 'cashier' | 'barista' | 'manager' | 'owner') => {
-    if (role === 'customer') {
-      setActiveTab('customer');
-      setCustomerEmail('pelanggan@brewandbloom.id');
-      setCustomerPassword('password123');
-      setCustomerError('');
-    } else {
-      setActiveTab('staff');
-      if (role === 'cashier') {
-        setStaffIdentifier('kasir@brewandbloom.id');
-        setStaffSecret('1234');
-      } else if (role === 'barista') {
-        setStaffIdentifier('barista@brewandbloom.id');
-        setStaffSecret('4412');
-      } else if (role === 'manager') {
-        setStaffIdentifier('manager@brewandbloom.id');
-        setStaffSecret('9901');
-      } else if (role === 'owner') {
-        setStaffIdentifier('owner@brewandbloom.id');
-        setStaffSecret('8821');
-      }
-      setStaffError('');
+  const getRedirectPath = (role: string) => {
+    switch (role) {
+      case 'customer': return '/customer/dashboard';
+      case 'cashier':  return '/cashier/dashboard';
+      case 'barista':  return '/barista/dashboard';
+      case 'manager':  return '/manager/dashboard';
+      case 'owner':    return '/owner/dashboard';
+      default:         return '/';
     }
   };
 
-  const handleCustomerSubmit = async (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setCustomerError('');
+    setError('');
+    setLoading(true);
 
-    if (!customerEmail.trim() || !customerPassword.trim()) {
-      setCustomerError('Silakan lengkapi email dan password.');
+    const custResult = await loginCustomer(email, password, rememberMe);
+    if (custResult.success && custResult.user) {
+      navigate(getRedirectPath(custResult.user.role));
+      setLoading(false);
       return;
     }
 
-    const res = await loginCustomer(customerEmail, customerPassword, customerRemember);
-    if (res.success && res.user) {
-      addToast({
-        type: 'success',
-        title: `Selamat Datang, ${res.user.name}!`,
-        message: 'Anda berhasil masuk ke akun member Brew & Bloom.',
-      });
-      navigate(from !== '/' && !from.startsWith('/admin') && !from.startsWith('/cashier') && !from.startsWith('/barista') && !from.startsWith('/manager') && !from.startsWith('/owner') ? from : '/customer/dashboard');
-    } else {
-      setCustomerError(res.error || 'Gagal login.');
-    }
-  };
-
-  const handleStaffSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setStaffError('');
-
-    if (!staffIdentifier.trim() || !staffSecret.trim()) {
-      setStaffError('Silakan masukkan email/username dan password/PIN staf.');
+    const staffResult = await loginStaff(email, password, rememberMe);
+    if (staffResult.success && staffResult.user) {
+      navigate(getRedirectPath(staffResult.user.role));
+      setLoading(false);
       return;
     }
 
-    const res = await loginStaff(staffIdentifier, staffSecret, staffRemember);
-    if (res.success && res.user && res.redirectPath) {
-      addToast({
-        type: 'success',
-        title: `Login Staf Berhasil`,
-        message: `Masuk sebagai ${res.user.name} (${res.user.roleTitle}).`,
-      });
-      navigate(res.redirectPath);
-    } else {
-      setStaffError(res.error || 'Kredensial staf salah.');
-    }
+    setError(staffResult.error || custResult.error || 'Login gagal. Periksa email dan password Anda.');
+    setLoading(false);
   };
+
+  const fillDemo = (cred: DemoCredential) => {
+    setEmail(cred.email);
+    setPassword(cred.password);
+    setError('');
+  };
+
+  const isProcessing = loading || isLoading;
 
   return (
-    <div className="min-h-screen w-full flex flex-col lg:flex-row bg-surface text-on-surface">
-      {/* LEFT SIDE: Warm Botanical Editorial Visual */}
-      <div className="hidden lg:flex lg:w-1/2 relative bg-primary-container text-white p-12 flex-col justify-between overflow-hidden">
-        {/* Ambient Botanical Backdrop Image */}
-        <div className="absolute inset-0 opacity-30 mix-blend-overlay pointer-events-none">
-          <img
-            src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=1200&auto=format&fit=crop&q=80"
-            alt="Warm Cafe Sanctuary"
-            className="w-full h-full object-cover"
-          />
-        </div>
+    <div className="min-h-screen flex flex-col lg:flex-row bg-surface">
+      {/* ── LEFT BRAND PANEL ── */}
+      <div
+        className="relative lg:w-[45%] flex flex-col items-center justify-center px-8 py-12 overflow-hidden"
+        style={{ background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%)' }}
+      >
+        {/* Decorative blobs */}
+        <div className="absolute top-[-80px] left-[-80px] w-64 h-64 rounded-full opacity-20"
+          style={{ background: 'radial-gradient(circle, #f59e0b, transparent)' }} />
+        <div className="absolute bottom-[-60px] right-[-60px] w-56 h-56 rounded-full opacity-15"
+          style={{ background: 'radial-gradient(circle, #8b5cf6, transparent)' }} />
+        <div className="absolute top-1/2 right-[-40px] w-40 h-40 rounded-full opacity-10"
+          style={{ background: 'radial-gradient(circle, #10b981, transparent)' }} />
 
-        {/* Top Branding */}
-        <div className="relative z-10 flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-secondary-container flex items-center justify-center text-on-secondary-container shadow-sm">
-            <span className="material-symbols-outlined text-[24px]">local_florist</span>
+        <div className="relative z-10 flex flex-col items-center text-center max-w-xs w-full">
+          {/* Logo */}
+          <div className="mb-6 p-1 rounded-full"
+            style={{ background: 'linear-gradient(135deg, #f59e0b, #8b5cf6, #10b981, #3b82f6)' }}>
+            <div className="bg-black rounded-full p-1">
+              <img src="/linna-logo.png" alt="Linna Food•Drink" className="w-24 h-24 rounded-full object-cover" />
+            </div>
           </div>
-          <div>
-            <h2 className="font-headline-sm text-[22px] tracking-tight leading-none text-surface-bright">
-              Brew &amp; Bloom
-            </h2>
-            <p className="font-label-sm text-[11px] text-secondary-fixed uppercase tracking-wider mt-0.5">
-              Café Sanctuary &amp; Management System
-            </p>
-          </div>
-        </div>
-
-        {/* Middle Editorial Quote */}
-        <div className="relative z-10 max-w-md my-auto flex flex-col gap-4">
-          <span className="inline-block px-3 py-1 rounded-full bg-surface-bright/15 backdrop-blur-md text-surface-bright text-[11px] font-bold uppercase tracking-widest border border-white/10 w-fit">
-            A Little Pause, A Lot of Happiness
-          </span>
-          <h1 className="font-headline-lg text-[36px] xl:text-[42px] leading-[1.2] text-surface-bright tracking-tight">
-            Ruang Teduh untuk Menikmati Setiap Detik Bersama Kopi Terbaik.
+          <h1 className="text-3xl font-bold text-white mb-1">
+            Linna Food<span className="text-amber-400">•</span>Drink
           </h1>
-          <p className="font-body-md text-primary-fixed-dim leading-relaxed text-[15px]">
-            Masuk untuk mengakses reservasi meja eksklusif, melacak status pesanan realtime, atau mengelola operasional kedai kopi.
+          <p className="text-slate-400 text-sm mb-4">Sistem Manajemen Kedai Modern</p>
+          <p className="text-slate-300 text-xs leading-relaxed mb-8">
+            Platform terintegrasi untuk manajemen pesanan, keuangan, staf, dan pengalaman pelanggan yang luar biasa.
           </p>
-        </div>
 
-        {/* Bottom Metadata */}
-        <div className="relative z-10 pt-6 border-t border-white/10 flex items-center justify-between text-[12px] text-primary-fixed-dim">
-          <span>&copy; {new Date().getFullYear()} Brew &amp; Bloom Café.</span>
-          <span className="italic font-serif">Jakarta Selatan • Indonesia</span>
+          {/* Demo cards */}
+          <div className="w-full space-y-2">
+            <p className="text-slate-500 text-xs uppercase tracking-widest mb-3">Demo Akses Cepat</p>
+            {DEMO_CREDENTIALS.map((cred) => (
+              <button
+                key={cred.role}
+                onClick={() => fillDemo(cred)}
+                className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 transition-all text-left group"
+              >
+                <span
+                  className={`material-symbols-outlined w-7 h-7 rounded-lg flex items-center justify-center text-white ${cred.color} flex-shrink-0`}
+                  style={{ fontSize: '16px' }}
+                >
+                  {cred.icon}
+                </span>
+                <div className="flex-1 min-w-0">
+                  <p className="text-white text-xs font-medium">{cred.label}</p>
+                  <p className="text-slate-500 text-xs truncate">{cred.email}</p>
+                </div>
+                <span className="material-symbols-outlined text-slate-500 group-hover:text-slate-300 transition-colors" style={{ fontSize: '16px' }}>
+                  arrow_forward
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* RIGHT SIDE: Clean Authentication Form */}
-      <div className="w-full lg:w-1/2 flex flex-col justify-center items-center p-6 sm:p-10 lg:p-14 overflow-y-auto">
-        <div className="w-full max-w-md flex flex-col gap-6">
-          {/* Mobile Brand Header */}
-          <div className="flex lg:hidden items-center justify-between pb-2 border-b border-surface-container-high">
-            <Link to="/" className="flex items-center gap-2">
-              <div className="w-9 h-9 rounded-xl bg-secondary-container flex items-center justify-center text-on-secondary-container">
-                <span className="material-symbols-outlined text-[20px]">local_florist</span>
-              </div>
-              <span className="font-headline-sm text-primary font-bold">Brew &amp; Bloom</span>
-            </Link>
-            <Link to="/" className="text-secondary font-label-sm text-[12px] hover:underline">
-              ← Ke Beranda
-            </Link>
+      {/* ── RIGHT FORM PANEL ── */}
+      <div className="flex-1 flex flex-col items-center justify-center px-6 py-12 bg-surface">
+        <div className="w-full max-w-md">
+          {/* Mobile logo */}
+          <div className="flex flex-col items-center mb-8 lg:hidden">
+            <div className="mb-4 p-0.5 rounded-full" style={{ background: 'linear-gradient(135deg, #f59e0b, #8b5cf6, #10b981)' }}>
+              <img src="/linna-logo.png" alt="Linna" className="w-16 h-16 rounded-full object-cover bg-black" />
+            </div>
+            <h2 className="text-xl font-bold text-on-surface">
+              Linna Food<span className="text-amber-500">•</span>Drink
+            </h2>
           </div>
 
-          {/* Form Header */}
-          <div>
+          <div className="mb-8">
+            <h2 className="text-2xl font-bold text-on-surface mb-1">Selamat Datang!</h2>
+            <p className="text-on-surface-variant text-sm">Masuk ke akun Anda untuk melanjutkan</p>
+          </div>
+
+          <form onSubmit={handleLogin} className="space-y-5">
+            {/* Email */}
+            <div>
+              <label className="block text-xs font-medium text-on-surface-variant mb-1.5">Email / Username</label>
+              <div className="relative">
+                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" style={{ fontSize: '20px' }}>
+                  alternate_email
+                </span>
+                <input
+                  type="text"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="email@brewandbloom.id"
+                  required
+                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-on-surface placeholder-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all text-sm"
+                />
+              </div>
+            </div>
+
+            {/* Password */}
+            <div>
+              <label className="block text-xs font-medium text-on-surface-variant mb-1.5">Password / PIN</label>
+              <div className="relative">
+                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" style={{ fontSize: '20px' }}>
+                  lock
+                </span>
+                <input
+                  type={showPass ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Masukkan password atau PIN"
+                  required
+                  className="w-full pl-10 pr-11 py-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-on-surface placeholder-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all text-sm"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPass(!showPass)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface transition-colors"
+                >
+                  <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>
+                    {showPass ? 'visibility_off' : 'visibility'}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {/* Remember + Forgot */}
             <div className="flex items-center justify-between">
-              <span className="font-label-sm text-secondary font-bold uppercase tracking-wider">
-                Autentikasi Akun
-              </span>
-              <Link to="/" className="hidden lg:inline-flex text-secondary font-label-sm text-[12px] hover:underline items-center gap-1">
-                <span className="material-symbols-outlined text-[14px]">arrow_back</span>
-                Kembali ke Beranda
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  className="w-4 h-4 rounded border-outline-variant text-primary focus:ring-primary/50 cursor-pointer"
+                />
+                <span className="text-xs text-on-surface-variant">Ingat Saya</span>
+              </label>
+              <Link to="/forgot-password" className="text-xs text-primary hover:underline font-medium">
+                Lupa Password?
               </Link>
             </div>
-            <h2 className="font-headline-lg text-primary text-[28px] sm:text-[32px] tracking-tight mt-1">
-              Selamat Datang Kembali
-            </h2>
-            <p className="font-body-sm text-on-surface-variant text-[13px] mt-0.5">
-              Silakan pilih jenis login untuk melanjutkan ke dashboard Anda.
-            </p>
-          </div>
 
-          {/* Separate Access Tabs: Customer vs Staff Login */}
-          <div className="grid grid-cols-2 gap-1.5 p-1.5 bg-surface-container-low rounded-2xl border border-outline-variant/30">
+            {/* Error */}
+            {error && (
+              <div className="flex items-start gap-2 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700">
+                <span className="material-symbols-outlined flex-shrink-0 mt-0.5" style={{ fontSize: '18px' }}>error</span>
+                <p className="text-xs leading-relaxed">{error}</p>
+              </div>
+            )}
+
+            {/* Submit */}
             <button
-              type="button"
-              onClick={() => {
-                setActiveTab('customer');
-                setCustomerError('');
-              }}
-              className={`py-2.5 px-3 rounded-xl font-label-md text-[13px] font-bold transition-all flex items-center justify-center gap-2 ${
-                activeTab === 'customer'
-                  ? 'bg-primary text-on-primary shadow-sm'
-                  : 'text-on-surface-variant hover:text-primary'
-              }`}
+              type="submit"
+              disabled={isProcessing}
+              className="w-full py-3 px-6 rounded-xl bg-primary text-on-primary font-semibold text-sm flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-primary/30"
             >
-              <span className="material-symbols-outlined text-[18px]">person</span>
-              <span>Pelanggan</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab('staff');
-                setStaffError('');
-              }}
-              className={`py-2.5 px-3 rounded-xl font-label-md text-[13px] font-bold transition-all flex items-center justify-center gap-2 ${
-                activeTab === 'staff'
-                  ? 'bg-primary text-on-primary shadow-sm'
-                  : 'text-on-surface-variant hover:text-primary'
-              }`}
-            >
-              <span className="material-symbols-outlined text-[18px]">badge</span>
-              <span>Karyawan / Staf</span>
-            </button>
-          </div>
-
-          {/* TAB 1: CUSTOMER LOGIN */}
-          {activeTab === 'customer' && (
-            <form onSubmit={handleCustomerSubmit} className="flex flex-col gap-4 animate-fade-in">
-              {customerError && (
-                <div className="p-3 rounded-xl bg-error-container text-on-error-container text-[12px] font-semibold flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[18px] shrink-0">error</span>
-                  <span>{customerError}</span>
-                </div>
+              {isProcessing ? (
+                <>
+                  <svg className="animate-spin w-5 h-5" viewBox="0 0 24 24" fill="none">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
+                  </svg>
+                  Masuk...
+                </>
+              ) : (
+                <>
+                  <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>login</span>
+                  Masuk
+                </>
               )}
+            </button>
+          </form>
 
-              <div>
-                <label className="font-label-sm font-bold text-primary mb-1 block">
-                  Email Pelanggan *
-                </label>
-                <div className="relative">
-                  <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[18px] text-outline">
-                    mail
-                  </span>
-                  <input
-                    type="email"
-                    required
-                    value={customerEmail}
-                    onChange={(e) => setCustomerEmail(e.target.value)}
-                    placeholder="nama@email.com"
-                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-surface-container-lowest text-on-surface font-body-sm text-[13px] border border-outline-variant/30 focus:outline-none focus:ring-2 focus:ring-secondary/40 shadow-sm"
-                  />
-                </div>
-              </div>
+          <p className="mt-6 text-center text-xs text-on-surface-variant">
+            Belum punya akun pelanggan?{' '}
+            <Link to="/register" className="text-primary font-semibold hover:underline">Daftar Sekarang</Link>
+          </p>
 
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="font-label-sm font-bold text-primary">Password *</label>
-                  <Link to="/forgot-password" className="text-secondary font-label-sm text-[11px] font-bold hover:underline">
-                    Lupa Password?
-                  </Link>
-                </div>
-                <div className="relative">
-                  <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[18px] text-outline">
-                    lock
-                  </span>
-                  <input
-                    type={showCustomerPass ? 'text' : 'password'}
-                    required
-                    value={customerPassword}
-                    onChange={(e) => setCustomerPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-surface-container-lowest text-on-surface font-body-sm text-[13px] border border-outline-variant/30 focus:outline-none focus:ring-2 focus:ring-secondary/40 shadow-sm"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowCustomerPass(!showCustomerPass)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-outline hover:text-primary"
-                    aria-label="Toggle password"
-                  >
-                    <span className="material-symbols-outlined text-[18px]">
-                      {showCustomerPass ? 'visibility_off' : 'visibility'}
-                    </span>
-                  </button>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={customerRemember}
-                    onChange={(e) => setCustomerRemember(e.target.checked)}
-                    className="w-4 h-4 rounded text-primary focus:ring-secondary"
-                  />
-                  <span className="font-body-sm text-[12px] text-on-surface-variant">Ingat saya</span>
-                </label>
-              </div>
-
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="w-full py-3 px-6 rounded-full bg-primary hover:bg-primary-container text-on-primary font-label-md font-bold transition-all shadow-md active:scale-98 flex items-center justify-center gap-2 mt-1"
-              >
-                {isLoading ? (
-                  <span>Memverifikasi...</span>
-                ) : (
-                  <>
-                    <span>Masuk ke Akun Pelanggan</span>
-                    <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-                  </>
-                )}
-              </button>
-
-              <div className="text-center pt-2">
-                <p className="font-body-sm text-[12px] text-on-surface-variant">
-                  Belum memiliki akun member?{' '}
-                  <Link to="/customer/register" className="font-bold text-secondary hover:underline">
-                    Daftar Akun Baru
-                  </Link>
-                </p>
-              </div>
-            </form>
-          )}
-
-          {/* TAB 2: STAFF LOGIN (ROLE VERIFIED AUTOMATICALLY FROM DATABASE) */}
-          {activeTab === 'staff' && (
-            <form onSubmit={handleStaffSubmit} className="flex flex-col gap-4 animate-fade-in">
-              {staffError && (
-                <div className="p-3 rounded-xl bg-error-container text-on-error-container text-[12px] font-semibold flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[18px] shrink-0">error</span>
-                  <span>{staffError}</span>
-                </div>
-              )}
-
-              <div className="p-3 rounded-xl bg-secondary-container/30 border border-secondary-container/60 text-[11px] text-on-secondary-container flex items-start gap-2">
-                <span className="material-symbols-outlined text-[16px] text-secondary shrink-0 mt-0.5">verified_user</span>
-                <p>
-                  Portal khusus kasir POS, barista dapur, manajer operasional, dan pemilik kedai. Role dan hak akses ditentukan otomatis oleh sistem tanpa pemilihan manual.
-                </p>
-              </div>
-
-              <div>
-                <label className="font-label-sm font-bold text-primary mb-1 block">
-                  Email atau Username Staf *
-                </label>
-                <div className="relative">
-                  <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[18px] text-outline">
-                    badge
-                  </span>
-                  <input
-                    type="text"
-                    required
-                    value={staffIdentifier}
-                    onChange={(e) => setStaffIdentifier(e.target.value)}
-                    placeholder="nama@brewandbloom.id atau username"
-                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-surface-container-lowest text-on-surface font-body-sm text-[13px] border border-outline-variant/30 focus:outline-none focus:ring-2 focus:ring-secondary/40 shadow-sm"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="font-label-sm font-bold text-primary">Password atau PIN 4-6 Digit *</label>
-                  <span className="text-[11px] text-outline">PIN Otorisasi</span>
-                </div>
-                <div className="relative">
-                  <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[18px] text-outline">
-                    key
-                  </span>
-                  <input
-                    type={showStaffSecret ? 'text' : 'password'}
-                    required
-                    value={staffSecret}
-                    onChange={(e) => setStaffSecret(e.target.value)}
-                    placeholder="PIN atau Password"
-                    className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-surface-container-lowest text-on-surface font-body-sm text-[13px] border border-outline-variant/30 focus:outline-none focus:ring-2 focus:ring-secondary/40 shadow-sm font-mono"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowStaffSecret(!showStaffSecret)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-outline hover:text-primary"
-                    aria-label="Toggle password"
-                  >
-                    <span className="material-symbols-outlined text-[18px]">
-                      {showStaffSecret ? 'visibility_off' : 'visibility'}
-                    </span>
-                  </button>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={staffRemember}
-                    onChange={(e) => setStaffRemember(e.target.checked)}
-                    className="w-4 h-4 rounded text-primary focus:ring-secondary"
-                  />
-                  <span className="font-body-sm text-[12px] text-on-surface-variant">Simpan sesi perangkat kasir</span>
-                </label>
-              </div>
-
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="w-full py-3 px-6 rounded-full bg-primary hover:bg-primary-container text-on-primary font-label-md font-bold transition-all shadow-md active:scale-98 flex items-center justify-center gap-2 mt-1"
-              >
-                {isLoading ? (
-                  <span>Mengautentikasi...</span>
-                ) : (
-                  <>
-                    <span className="material-symbols-outlined text-[18px]">login</span>
-                    <span>Masuk ke Dashboard Staf</span>
-                  </>
-                )}
-              </button>
-            </form>
-          )}
-
-          {/* QUICK DEMO CREDENTIALS SHORTCUT BOX (FOR REVIEW & TESTING) */}
-          <div className="p-4 rounded-2xl bg-surface-container-low border border-outline-variant/30 flex flex-col gap-2.5 mt-2">
-            <div className="flex items-center justify-between">
-              <span className="font-label-sm text-[11px] font-bold text-primary flex items-center gap-1">
-                <span className="material-symbols-outlined text-[15px] text-secondary">smart_toy</span>
-                Uji Coba Cepat (Autofill Akun):
-              </span>
-              <span className="text-[10px] text-outline">Klik untuk isi form</span>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[11px]">
-              <button
-                type="button"
-                onClick={() => handleQuickDemoFill('customer')}
-                className="p-1.5 rounded-lg bg-surface-container-lowest hover:bg-surface-container text-left border border-outline-variant/20 transition-colors"
-              >
-                <p className="font-bold text-primary">1. Customer</p>
-                <p className="text-[10px] text-outline">Sarah A.</p>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickDemoFill('cashier')}
-                className="p-1.5 rounded-lg bg-surface-container-lowest hover:bg-surface-container text-left border border-outline-variant/20 transition-colors"
-              >
-                <p className="font-bold text-primary">2. Cashier</p>
-                <p className="text-[10px] text-outline">PIN: 1234</p>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickDemoFill('barista')}
-                className="p-1.5 rounded-lg bg-surface-container-lowest hover:bg-surface-container text-left border border-outline-variant/20 transition-colors"
-              >
-                <p className="font-bold text-primary">3. Barista</p>
-                <p className="text-[10px] text-outline">PIN: 4412</p>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickDemoFill('manager')}
-                className="p-1.5 rounded-lg bg-surface-container-lowest hover:bg-surface-container text-left border border-outline-variant/20 transition-colors"
-              >
-                <p className="font-bold text-primary">4. Gen. Manager</p>
-                <p className="text-[10px] text-outline">PIN: 9901</p>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickDemoFill('owner')}
-                className="p-1.5 rounded-lg bg-surface-container-lowest hover:bg-surface-container text-left border border-outline-variant/20 transition-colors sm:col-span-2"
-              >
-                <p className="font-bold text-primary">5. Café Owner</p>
-                <p className="text-[10px] text-outline">Budi S. (PIN: 8821 / Full Access)</p>
-              </button>
+          {/* Quick demo buttons */}
+          <div className="mt-8 pt-6 border-t border-outline-variant">
+            <p className="text-center text-xs text-on-surface-variant mb-3">Login Cepat Demo</p>
+            <div className="grid grid-cols-5 gap-2">
+              {DEMO_CREDENTIALS.map((cred) => (
+                <button
+                  key={cred.role}
+                  onClick={() => fillDemo(cred)}
+                  title={`${cred.label}: ${cred.email}`}
+                  className={`${cred.color} text-white rounded-xl py-2 flex flex-col items-center gap-1 transition-all active:scale-95`}
+                >
+                  <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>{cred.icon}</span>
+                  <span className="text-[9px] font-medium leading-tight">{cred.label}</span>
+                </button>
+              ))}
             </div>
           </div>
         </div>
@@ -465,3 +269,5 @@ export const LoginPage: React.FC = () => {
     </div>
   );
 };
+
+export default LoginPage;

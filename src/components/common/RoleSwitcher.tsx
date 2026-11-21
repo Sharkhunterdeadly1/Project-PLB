@@ -19,21 +19,21 @@ export const RoleSwitcher: React.FC = () => {
       addToast({
         type: 'info',
         title: 'Beralih ke Tampilan Pelanggan',
-        message: 'Anda sekarang melihat website publik Brew & Bloom Café.',
+        message: 'Anda sekarang melihat Dashboard & Layanan Pelanggan Linna Food•Drink.',
       });
-      if (!isCustomerPage) {
-        navigate('/');
-      }
+      navigate('/customer/dashboard');
     } else {
       const staff = staffList.find((s) => s.role === role);
       addToast({
         type: 'success',
-        title: `Login sebagai ${role.toUpperCase()}`,
+        title: `Dashboard ${role.toUpperCase()}`,
         message: `${staff?.name || 'Staf'} (${staff?.roleTitle || role}) aktif dengan PIN: ${staff?.pin}.`,
       });
-      if (isCustomerPage) {
-        navigate('/admin');
-      }
+      if (role === 'cashier') navigate('/cashier/dashboard');
+      else if (role === 'barista') navigate('/barista/dashboard');
+      else if (role === 'manager') navigate('/manager/dashboard');
+      else if (role === 'owner') navigate('/owner/dashboard');
+      else navigate('/admin');
     }
   };
 
@@ -188,15 +188,27 @@ export const RoleSwitcher: React.FC = () => {
             </button>
           </div>
 
-          <div className="pt-2 border-t border-surface-container-high flex items-center justify-between">
-            <span className="font-body-sm text-[11px] text-on-surface-variant">
-              {isCustomerPage ? 'Sedang di Web Publik' : 'Sedang di Admin Panel'}
-            </span>
+          <div className="pt-2 border-t border-surface-container-high flex flex-col gap-1.5">
+            <div className="flex items-center justify-between">
+              <span className="font-body-sm text-[11px] text-on-surface-variant">
+                {isCustomerPage ? 'Web Publik' : 'Admin Panel'}
+              </span>
+              <button
+                onClick={() => navigate(isCustomerPage ? '/admin' : '/')}
+                className="text-secondary hover:underline font-label-sm text-[11px] font-semibold"
+              >
+                {isCustomerPage ? 'Buka Admin →' : '← Buka Web'}
+              </button>
+            </div>
             <button
-              onClick={() => navigate(isCustomerPage ? '/admin' : '/')}
-              className="text-secondary hover:underline font-label-sm text-[11px] font-semibold"
+              onClick={() => {
+                setIsOpen(false);
+                navigate('/login');
+              }}
+              className="w-full py-1.5 px-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-bold text-[11px] flex items-center justify-center gap-1 transition-all"
             >
-              {isCustomerPage ? 'Buka Admin →' : '← Buka Web'}
+              <span className="material-symbols-outlined text-[14px]">login</span>
+              <span>Buka Halaman Form Login</span>
             </button>
           </div>
         </div>
