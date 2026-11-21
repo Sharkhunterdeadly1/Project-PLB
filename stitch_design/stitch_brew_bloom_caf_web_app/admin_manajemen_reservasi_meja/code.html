@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+
+<html lang="id"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-secondary-fixed-variant":"#3d4b2d","secondary-fixed-dim":"#bccca5","surface-container":"#f0eee8","on-tertiary-fixed":"#2c1600","on-background":"#1c1c18","primary-fixed-dim":"#eebca2","inverse-surface":"#31312d","secondary-fixed":"#d7e8c0","on-secondary-container":"#586747","background":"#fcf9f3","on-secondary":"#ffffff","surface-container-low":"#f6f3ed","on-primary-fixed-variant":"#623e2b","on-tertiary":"#ffffff","on-primary":"#ffffff","primary-fixed":"#ffdbca","on-secondary-fixed":"#131f06","surface":"#fcf9f3","tertiary-container":"#5b3912","outline":"#83746d","primary-container":"#5a3825","surface-container-lowest":"#ffffff","secondary-container":"#d5e6bd","surface-bright":"#fcf9f3","on-primary-container":"#d2a289","on-surface":"#1c1c18","inverse-primary":"#eebca2","error-container":"#ffdad6","secondary":"#546343","tertiary":"#412300","surface-container-high":"#ebe8e2","inverse-on-surface":"#f3f0ea","surface-tint":"#7c5641","on-tertiary-fixed-variant":"#623f18","error":"#ba1a1a","tertiary-fixed-dim":"#f0bd8b","surface-dim":"#dcdad4","surface-container-highest":"#e5e2dc","on-error":"#ffffff","tertiary-fixed":"#ffdcbd","on-surface-variant":"#50443e","on-primary-fixed":"#2f1405","outline-variant":"#d5c3bb","primary":"#412311","on-error-container":"#93000a","surface-variant":"#e5e2dc","on-tertiary-container":"#d4a373"},borderRadius:{DEFAULT:"0.25rem",lg:"0.5rem",xl:"0.75rem",full:"9999px"},spacing:{"space-md":"1rem","space-2xl":"3rem",margin:"1rem","space-sm":"0.5rem","space-lg":"1.5rem","space-xl":"2rem","margin-desktop":"3rem","space-xs":"0.25rem","margin-tablet":"2rem",gutter:"1rem","gutter-desktop":"1.5rem"},fontFamily:{"body-sm":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"headline-lg":["Playfair Display"],"label-md":["Plus Jakarta Sans"],"label-lg":["Plus Jakarta Sans"],"label-sm":["Plus Jakarta Sans"],"headline-md":["Playfair Display"],"headline-lg-mobile":["Playfair Display"],"display-lg-mobile":["Playfair Display"],"display-lg":["Playfair Display"],"currency-display":["Plus Jakarta Sans"],"headline-sm":["Playfair Display"]},fontSize:{"body-sm":["12px",{lineHeight:"18px",fontWeight:"400"}],"body-md":["14px",{lineHeight:"22px",fontWeight:"400"}],"body-lg":["16px",{lineHeight:"26px",fontWeight:"400"}],"headline-lg":["32px",{lineHeight:"40px",fontWeight:"600"}],"label-md":["12px",{lineHeight:"16px",letterSpacing:"0.02em",fontWeight:"600"}],"label-lg":["14px",{lineHeight:"20px",letterSpacing:"0.01em",fontWeight:"600"}],"label-sm":["11px",{lineHeight:"14px",letterSpacing:"0.04em",fontWeight:"600"}],"headline-md":["22px",{lineHeight:"30px",fontWeight:"500"}],"headline-lg-mobile":["26px",{lineHeight:"34px",fontWeight:"600"}],"display-lg-mobile":["36px",{lineHeight:"44px",letterSpacing:"-0.01em",fontWeight:"600"}],"display-lg":["48px",{lineHeight:"56px",letterSpacing:"-0.02em",fontWeight:"600"}],"currency-display":["16px",{lineHeight:"22px",letterSpacing:"-0.01em",fontWeight:"700"}],"headline-sm":["18px",{lineHeight:"26px",fontWeight:"500"}]}}}}</script></head><body class="bg-background font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-low shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between"><div class="flex flex-col flex-1 min-h-0"><div class="px-space-lg py-space-lg flex items-center gap-space-sm"><div class="w-10 h-10 rounded-xl bg-secondary-container flex items-center justify-center text-on-secondary-container shadow-[0_2px_8px_-2px_rgba(90,56,37,0.04)]"><span class="material-symbols-outlined text-[22px]">local_florist</span></div><div class="flex flex-col min-w-0"><span class="font-headline-sm text-headline-sm text-primary tracking-tight truncate">Brew &amp; Bloom</span><span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">Admin Back-Office</span></div></div><div class="px-space-md py-space-xs"><div class="px-space-sm py-space-xs font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant/70">Menu Utama</div></div><nav class="flex-1 px-space-md space-y-1 overflow-y-auto" data-active-classes="bg-primary-container text-on-primary font-semibold shadow-sm"><a class="group flex items-center justify-between px-space-sm py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="dashboard-overview" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">grid_view</span><span class="font-label-lg text-label-lg">Dashboard Overview</span></div></a><a class="group flex items-center justify-between px-space-sm py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="manajemen-pesanan" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span class="font-label-lg text-label-lg">Manajemen Pesanan</span></div><span class="px-space-xs py-0.5 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm">5 Baru</span></a><a class="group flex items-center justify-between px-space-sm py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="manajemen-menu" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">coffee</span><span class="font-label-lg text-label-lg">Manajemen Menu</span></div></a><a class="group flex items-center justify-between px-space-sm py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="reservasi-meja" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">table_restaurant</span><span class="font-label-lg text-label-lg">Reservasi Meja</span></div></a><a class="group flex items-center justify-between px-space-sm py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="laporan-penjualan" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">analytics</span><span class="font-label-lg text-label-lg">Laporan Penjualan</span></div></a><a class="group flex items-center justify-between px-space-sm py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="ulasan-promo" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">auto_awesome</span><span class="font-label-lg text-label-lg">Ulasan &amp; Promo</span></div></a><a class="group flex items-center justify-between px-space-sm py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="pengaturan-kafe" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-label-lg text-label-lg">Pengaturan Kafe</span></div></a></nav></div><div class="p-space-md m-space-md rounded-xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(90,56,37,0.04)]"><div class="flex items-center justify-between gap-space-xs"><div class="flex items-center gap-space-xs min-w-0"><div class="w-9 h-9 rounded-full bg-primary-container flex items-center justify-center text-on-primary shrink-0"><span class="material-symbols-outlined text-[20px]">person</span></div><div class="flex flex-col min-w-0"><span class="font-label-md text-label-md text-on-surface font-semibold truncate">Sarah Administrator</span><span class="font-label-sm text-label-sm text-on-surface-variant truncate">Head Barista &amp; Manager</span></div></div><button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors shrink-0" title="Keluar" type="button"><span class="material-symbols-outlined text-[18px]">logout</span></button></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-lg"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant"><span class="material-symbols-outlined text-[18px] text-secondary">storefront</span><span>Brew &amp; Bloom</span><span class="text-outline-variant">/</span><span class="text-primary font-semibold">Back-Office Console</span></div><div class="hidden xl:flex items-center gap-space-xs px-space-sm py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed"><span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span><span class="font-label-sm text-label-sm font-medium">Kedai Buka • Dine-in &amp; Takeaway Aktif</span></div></div><div class="flex items-center gap-space-sm"><div class="relative hidden md:block w-72"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-outline">search</span><input class="w-full pl-9 pr-space-sm py-1.5 rounded-full bg-surface-container-lowest font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-secondary/30 transition-all" placeholder="Cari pesanan, barista, menu..." type="text"/></div><button class="relative w-9 h-9 rounded-full bg-surface-container-lowest flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error ring-2 ring-surface"></span></button><a class="inline-flex items-center gap-space-xs px-space-md py-1.5 rounded-full bg-primary-container text-on-primary font-label-md text-label-md shadow-[0_2px_8px_-2px_rgba(90,56,37,0.04)] hover:bg-primary transition-all" data-path="pos-kasir" href="#"><span class="material-symbols-outlined text-[18px]">add</span><span>+ Pesanan Baru / Kasir POS</span></a><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="relative pt-16 w-full px-space-lg min-h-screen bg-background"><div class="flex flex-col w-full">
+<!-- Top Section: Header & Action Controls -->
+<div class="py-space-md mb-space-lg">
+<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-space-md">
+<div>
+<div class="flex items-center gap-space-xs text-secondary mb-1">
+<span class="material-symbols-outlined text-[18px]">table_restaurant</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Floor &amp; Reservation Management</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">Manajemen Reservasi Meja</h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-2xl mt-0.5">
+          Pantau ketersediaan tata ruang meja, jadwal kunjungan pelanggan, dan status reservasi secara langsung.
+        </p>
+</div>
+<!-- Action Buttons -->
+<div class="flex items-center gap-space-sm self-start lg:self-center shrink-0">
+<button class="inline-flex items-center gap-space-xs px-space-md py-2.5 rounded-full bg-surface-container-lowest text-on-surface shadow-[0_2px_8px_-2px_rgba(90,56,37,0.06)] hover:bg-surface-container transition-all" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">file_download</span>
+<span class="font-label-md text-label-md">Ekspor Rekap (CSV)</span>
+</button>
+<button class="inline-flex items-center gap-space-xs px-space-lg py-2.5 rounded-full bg-primary-container text-on-primary shadow-[0_4px_16px_-4px_rgba(90,56,37,0.2)] hover:bg-primary transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+<span class="font-label-lg text-label-lg">+ Buat Reservasi Manual</span>
+</button>
+</div>
+</div>
+<!-- Mode Switch & Date Filter Navigation Bar -->
+<div class="mt-space-lg p-space-sm bg-surface-container-lowest rounded-2xl shadow-[0_2px_8px_-2px_rgba(90,56,37,0.04)] flex flex-wrap items-center justify-between gap-space-md">
+<!-- View Mode Tabs -->
+<div class="flex items-center p-1 bg-surface-container-low rounded-full">
+<button class="inline-flex items-center gap-space-xs px-space-md py-1.5 rounded-full bg-primary-container text-on-primary font-label-md text-label-md shadow-sm transition-all" type="button">
+<span class="material-symbols-outlined text-[17px]">grid_view</span>
+<span>Floor Map / Layout Meja</span>
+</button>
+<button class="inline-flex items-center gap-space-xs px-space-md py-1.5 rounded-full text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all" type="button">
+<span class="material-symbols-outlined text-[17px]">calendar_view_week</span>
+<span>Kalender &amp; Timeline Slot</span>
+</button>
+</div>
+<!-- Date Navigator -->
+<div class="flex items-center gap-space-xs bg-surface-container-low px-space-sm py-1 rounded-full">
+<button class="w-7 h-7 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-lowest transition-colors" title="Hari Sebelumnya" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<div class="flex items-center gap-space-xs px-space-xs text-on-surface">
+<span class="material-symbols-outlined text-[18px] text-secondary">event</span>
+<span class="font-label-md text-label-md font-semibold">Hari Ini — Kamis, 24 Okt 2024</span>
+</div>
+<button class="w-7 h-7 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-lowest transition-colors" title="Hari Berikutnya" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+<!-- Area Filter Pills -->
+<div class="flex items-center gap-space-xs overflow-x-auto pb-1 sm:pb-0">
+<button class="px-space-md py-1.5 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm whitespace-nowrap shadow-sm" type="button">
+          Semua Area (18 Meja)
+        </button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-label-sm text-label-sm whitespace-nowrap transition-colors" type="button">
+          Indoor Botanical (8)
+        </button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-label-sm text-label-sm whitespace-nowrap transition-colors" type="button">
+          Outdoor Garden Patio (6)
+        </button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-label-sm text-label-sm whitespace-nowrap transition-colors" type="button">
+          Quiet Study Nook (4)
+        </button>
+</div>
+</div>
+</div>
+<!-- Key Metrics Row (4 Cards) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md mb-space-xl">
+<!-- Stat 1: Total Reservasi -->
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(90,56,37,0.04)] flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Total Booking Hari Ini</span>
+<div class="w-9 h-9 rounded-xl bg-primary-fixed/50 text-on-primary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">book_online</span>
+</div>
+</div>
+<div class="mt-space-md flex items-baseline justify-between">
+<div>
+<span class="font-headline-lg text-headline-lg text-primary tracking-tight">14</span>
+<span class="font-label-md text-label-md text-on-surface-variant ml-1">Booking</span>
+</div>
+<span class="inline-flex items-center text-secondary font-label-sm text-label-sm bg-secondary-container/50 px-2 py-0.5 rounded-full">
+<span class="material-symbols-outlined text-[14px] mr-0.5">trending_up</span>+3 dari kemarin
+        </span>
+</div>
+</div>
+<!-- Stat 2: Meja Sedang Terisi -->
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(90,56,37,0.04)] flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Meja Sedang Terisi</span>
+<div class="w-9 h-9 rounded-xl bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">group</span>
+</div>
+</div>
+<div class="mt-space-md flex items-baseline justify-between">
+<div>
+<span class="font-headline-lg text-headline-lg text-tertiary tracking-tight">6</span>
+<span class="font-label-md text-label-md text-on-surface-variant ml-1">Meja Aktif</span>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary-container bg-tertiary-fixed/40 px-2 py-0.5 rounded-full font-medium">
+          75% Okupansi Peak
+        </span>
+</div>
+</div>
+<!-- Stat 3: Reservasi Mendatang -->
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(90,56,37,0.04)] flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Menunggu Kedatangan</span>
+<div class="w-9 h-9 rounded-xl bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">schedule</span>
+</div>
+</div>
+<div class="mt-space-md flex items-baseline justify-between">
+<div>
+<span class="font-headline-lg text-headline-lg text-primary tracking-tight">5</span>
+<span class="font-label-md text-label-md text-on-surface-variant ml-1">Tamu Dijadwalkan</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary bg-secondary-container/40 px-2 py-0.5 rounded-full">
+          Slot Sore &amp; Malam
+        </span>
+</div>
+</div>
+<!-- Stat 4: Meja Kosong / Siap -->
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(90,56,37,0.04)] flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Meja Tersedia Saat Ini</span>
+<div class="w-9 h-9 rounded-xl bg-surface-container text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">chair</span>
+</div>
+</div>
+<div class="mt-space-md flex items-baseline justify-between">
+<div>
+<span class="font-headline-lg text-headline-lg text-secondary tracking-tight">7</span>
+<span class="font-label-md text-label-md text-on-surface-variant ml-1">Meja Siap</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container px-2 py-0.5 rounded-full">
+          Siap Walk-in
+        </span>
+</div>
+</div>
+</div>
+<!-- Main Work Area: 2-Column Layout (Interactive Floor Grid & Details Inspector Sidebar) -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start pb-space-2xl">
+<!-- LEFT COLUMN: Floor Grid Visualizer (8 cols on XL) -->
+<div class="xl:col-span-8 flex flex-col gap-space-xl">
+<!-- ZONE A: INDOOR BOTANICAL -->
+<section class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(90,56,37,0.04)]">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between pb-space-md mb-space-md border-b-0">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">potted_plant</span>
+</div>
+<div>
+<div class="flex items-center gap-space-xs">
+<h2 class="font-headline-sm text-headline-sm text-primary">Zona A — Indoor Botanical</h2>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">AC • Bebas Asap • 8 Meja</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Suasana tenang berhias aneka monstera, ficus, dan alunan lo-fi jazz.</p>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-2 sm:mt-0">2 Kosong • 4 Terisi • 2 Direservasi</span>
+</div>
+<!-- Tables Subgrid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<!-- Meja 01: Terisi -->
+<div class="p-space-md rounded-xl bg-surface-container-high/60 hover:bg-surface-container-high transition-all cursor-pointer flex flex-col justify-between min-h-[160px]">
+<div>
+<div class="flex items-start justify-between">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Meja</span>
+<div class="font-headline-md text-headline-md text-primary">01</div>
+</div>
+<span class="px-2 py-1 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm tracking-wide">
+                  TERISI
+                </span>
+</div>
+<div class="mt-space-xs flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[15px]">person</span>
+<span>4 Kursi</span>
+</div>
+</div>
+<div class="mt-space-sm pt-space-xs bg-surface-container-lowest/80 p-space-xs rounded-lg">
+<p class="font-label-md text-label-md text-primary font-semibold truncate">Sarah Anindya</p>
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm mt-0.5">
+<span>14:00 - 15:30</span>
+<span class="font-mono text-secondary">ORD-0892</span>
+</div>
+</div>
+</div>
+<!-- Meja 02: Tersedia -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(90,56,37,0.04)] hover:shadow-md transition-all cursor-pointer flex flex-col justify-between min-h-[160px]">
+<div>
+<div class="flex items-start justify-between">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Meja</span>
+<div class="font-headline-md text-headline-md text-primary">02</div>
+</div>
+<span class="px-2 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm tracking-wide">
+                  TERSEDIA
+                </span>
+</div>
+<div class="mt-space-xs flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[15px]">person</span>
+<span>2 Kursi (Bistro)</span>
+</div>
+</div>
+<div class="mt-space-sm py-space-xs flex items-center gap-space-xs text-secondary font-label-sm text-label-sm">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span>Siap digunakan / Walk-in</span>
+</div>
+</div>
+<!-- Meja 03: Direservasi -->
+<div class="p-space-md rounded-xl bg-tertiary-fixed/30 hover:bg-tertiary-fixed/50 transition-all cursor-pointer flex flex-col justify-between min-h-[160px]">
+<div>
+<div class="flex items-start justify-between">
+<div>
+<span class="font-label-sm text-label-sm text-tertiary uppercase">Meja</span>
+<div class="font-headline-md text-headline-md text-tertiary">03</div>
+</div>
+<span class="px-2 py-1 rounded-full bg-tertiary-container text-on-tertiary-container font-label-sm text-label-sm tracking-wide">
+                  BOOKED 16:00
+                </span>
+</div>
+<div class="mt-space-xs flex items-center gap-1 text-tertiary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[15px]">chair</span>
+<span>6 Kursi (Sofa Panjang)</span>
+</div>
+</div>
+<div class="mt-space-sm pt-space-xs bg-surface-container-lowest/90 p-space-xs rounded-lg">
+<p class="font-label-md text-label-md text-primary font-semibold truncate">Bpk. Dimas Wardhana</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant truncate">Meeting kantor • 5 Orang</p>
+</div>
+</div>
+<!-- Meja 04: Terisi -->
+<div class="p-space-md rounded-xl bg-surface-container-high/60 hover:bg-surface-container-high transition-all cursor-pointer flex flex-col justify-between min-h-[160px]">
+<div>
+<div class="flex items-start justify-between">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Meja</span>
+<div class="font-headline-md text-headline-md text-primary">04</div>
+</div>
+<span class="px-2 py-1 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm tracking-wide">
+                  TERISI
+                </span>
+</div>
+<div class="mt-space-xs flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[15px]">person</span>
+<span>2 Kursi</span>
+</div>
+</div>
+<div class="mt-space-sm pt-space-xs bg-surface-container-lowest/80 p-space-xs rounded-lg">
+<p class="font-label-md text-label-md text-primary font-semibold truncate">Sarah A. &amp; Teman</p>
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm mt-0.5">
+<span>Dine-in Aktif</span>
+<span class="font-mono text-secondary">ORD-0895</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ZONE B: OUTDOOR GARDEN PATIO -->
+<section class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(90,56,37,0.04)]">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between pb-space-md mb-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">deck</span>
+</div>
+<div>
+<div class="flex items-center gap-space-xs">
+<h2 class="font-headline-sm text-headline-sm text-primary">Zona B — Outdoor Garden Patio</h2>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">Pet Friendly • Smoking Permitted • 6 Meja</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Pekarangan bunga terbuka, kanopi kayu lian, dan sirkulasi angin segar.</p>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-2 sm:mt-0">3 Kosong • 1 Terisi • 2 Direservasi</span>
+</div>
+<!-- Tables Subgrid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-space-md">
+<!-- Meja 05: Direservasi Malam -->
+<div class="p-space-md rounded-xl bg-tertiary-fixed/30 hover:bg-tertiary-fixed/50 transition-all cursor-pointer flex flex-col justify-between min-h-[160px]">
+<div>
+<div class="flex items-start justify-between">
+<div>
+<span class="font-label-sm text-label-sm text-tertiary uppercase">Meja</span>
+<div class="font-headline-md text-headline-md text-tertiary">05</div>
+</div>
+<span class="px-2 py-1 rounded-full bg-tertiary-container text-on-tertiary-container font-label-sm text-label-sm tracking-wide">
+                  BOOKED 19:15
+                </span>
+</div>
+<div class="mt-space-xs flex items-center gap-1 text-tertiary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[15px]">person</span>
+<span>4 Kursi Kayu Jati</span>
+</div>
+</div>
+<div class="mt-space-sm pt-space-xs bg-surface-container-lowest/90 p-space-xs rounded-lg">
+<p class="font-label-md text-label-md text-primary font-semibold truncate">Ahmad Fauzi</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant truncate">Gathering santai sore • 4 Orang</p>
+</div>
+</div>
+<!-- Meja 06: Tersedia -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(90,56,37,0.04)] hover:shadow-md transition-all cursor-pointer flex flex-col justify-between min-h-[160px]">
+<div>
+<div class="flex items-start justify-between">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Meja</span>
+<div class="font-headline-md text-headline-md text-primary">06</div>
+</div>
+<span class="px-2 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm tracking-wide">
+                  TERSEDIA
+                </span>
+</div>
+<div class="mt-space-xs flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[15px]">person</span>
+<span>4 Kursi</span>
+</div>
+</div>
+<div class="mt-space-sm py-space-xs flex items-center gap-space-xs text-secondary font-label-sm text-label-sm">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span>Siap digunakan / Walk-in</span>
+</div>
+</div>
+<!-- Meja 07 VIP Gazebo (HIGHLIGHTED ACTIVE SELECTION) -->
+<div class="p-space-md rounded-xl bg-secondary-container/40 hover:bg-secondary-container/60 transition-all cursor-pointer flex flex-col justify-between min-h-[160px] shadow-[0_4px_16px_-4px_rgba(90,56,37,0.1)] relative overflow-hidden">
+<div class="absolute top-0 right-0 w-2 h-full bg-secondary"></div>
+<div>
+<div class="flex items-start justify-between">
+<div>
+<div class="flex items-center gap-1">
+<span class="font-label-sm text-label-sm text-secondary font-bold uppercase">Meja VIP</span>
+<span class="material-symbols-outlined text-[16px] text-secondary">stars</span>
+</div>
+<div class="font-headline-md text-headline-md text-primary">07 Gazebo</div>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold tracking-wide shadow-sm">
+                  CONFIRMED 18:30
+                </span>
+</div>
+<div class="mt-space-xs flex items-center gap-1 text-on-secondary-container font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[15px]">roofing</span>
+<span>8 Kursi • Gazebo Taman Private</span>
+</div>
+</div>
+<div class="mt-space-sm pt-space-xs bg-surface-container-lowest p-space-xs rounded-lg shadow-sm">
+<div class="flex items-center justify-between">
+<p class="font-label-md text-label-md text-primary font-bold truncate">Ibu Nadia &amp; Rekan</p>
+<span class="font-label-sm text-label-sm text-secondary font-semibold">6 Tamu</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant truncate mt-0.5">Special: Perayaan Ulang Tahun</p>
+</div>
+</div>
+</div>
+</section>
+<!-- ZONE C: QUIET STUDY NOOK -->
+<section class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(90,56,37,0.04)]">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between pb-space-md mb-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">local_library</span>
+</div>
+<div>
+<div class="flex items-center gap-space-xs">
+<h2 class="font-headline-sm text-headline-sm text-primary">Zona C — Quiet Study Nook</h2>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">Kursi Ergonomis • Power Outlet Pribadi • 4 Meja</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Pojok hening untuk bekerja mandiri atau membaca buku bersama seduhan artisan.</p>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-2 sm:mt-0">2 Kosong • 2 Terisi</span>
+</div>
+<!-- Tables Subgrid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-space-md">
+<!-- Meja 08: Terisi -->
+<div class="p-space-md rounded-xl bg-surface-container-high/60 hover:bg-surface-container-high transition-all cursor-pointer flex flex-col justify-between min-h-[150px]">
+<div>
+<div class="flex items-start justify-between">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Meja Bar</span>
+<div class="font-headline-md text-headline-md text-primary">08</div>
+</div>
+<span class="px-2 py-1 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm tracking-wide">
+                  TERISI
+                </span>
+</div>
+<div class="mt-space-xs flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[15px]">laptop_mac</span>
+<span>1 Kursi (Solo Pod)</span>
+</div>
+</div>
+<div class="mt-space-sm pt-space-xs bg-surface-container-lowest/80 p-space-xs rounded-lg">
+<p class="font-label-md text-label-md text-primary font-semibold truncate">Bintang Pratama</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant truncate">Focus Work • Sejak 13:10 WIB</p>
+</div>
+</div>
+<!-- Meja 09: Tersedia -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(90,56,37,0.04)] hover:shadow-md transition-all cursor-pointer flex flex-col justify-between min-h-[150px]">
+<div>
+<div class="flex items-start justify-between">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Meja Bar</span>
+<div class="font-headline-md text-headline-md text-primary">09</div>
+</div>
+<span class="px-2 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm tracking-wide">
+                  TERSEDIA
+                </span>
+</div>
+<div class="mt-space-xs flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[15px]">power</span>
+<span>1 Kursi (Solo Pod)</span>
+</div>
+</div>
+<div class="mt-space-sm py-space-xs flex items-center gap-space-xs text-secondary font-label-sm text-label-sm">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span>Colokan &amp; Lampu Aktif</span>
+</div>
+</div>
+<!-- Meja 10: Tersedia -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(90,56,37,0.04)] hover:shadow-md transition-all cursor-pointer flex flex-col justify-between min-h-[150px]">
+<div>
+<div class="flex items-start justify-between">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Meja Mezzanine</span>
+<div class="font-headline-md text-headline-md text-primary">10</div>
+</div>
+<span class="px-2 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm tracking-wide">
+                  TERSEDIA
+                </span>
+</div>
+<div class="mt-space-xs flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[15px]">person</span>
+<span>2 Kursi Ergonomis</span>
+</div>
+</div>
+<div class="mt-space-sm py-space-xs flex items-center gap-space-xs text-secondary font-label-sm text-label-sm">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span>Siap Reservasi Malam</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Bottom Visual Timeline Preview / Upcoming Queue Strip -->
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(90,56,37,0.04)]">
+<div class="flex items-center justify-between mb-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[20px]">timeline</span>
+<h3 class="font-headline-sm text-headline-sm text-primary">Timeline Slot Sore Hari Ini (16:00 — 21:00)</h3>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Update otomatis setiap 60 dtk</span>
+</div>
+<!-- Mini Visual Gantt / Bar -->
+<div class="space-y-space-sm">
+<div class="flex items-center gap-space-md">
+<span class="w-20 font-label-sm text-label-sm text-on-surface-variant shrink-0">Meja 03 (Sofa)</span>
+<div class="flex-1 bg-surface-container-low h-7 rounded-lg relative overflow-hidden flex items-center px-2">
+<div class="absolute left-1/4 w-1/3 h-5 bg-tertiary-fixed rounded text-on-tertiary-fixed flex items-center px-2 font-label-sm text-label-sm truncate">
+                16:00 - 18:00 • Dimas Wardhana (5p)
+              </div>
+</div>
+</div>
+<div class="flex items-center gap-space-md">
+<span class="w-20 font-label-sm text-label-sm text-secondary font-semibold shrink-0">Meja 07 (VIP)</span>
+<div class="flex-1 bg-surface-container-low h-7 rounded-lg relative overflow-hidden flex items-center px-2">
+<div class="absolute left-1/2 w-2/5 h-5 bg-primary-container text-on-primary rounded flex items-center px-2 font-label-sm text-label-sm truncate shadow-sm">
+                18:30 - 20:30 • Ibu Nadia (6p) [VIP Birthday]
+              </div>
+</div>
+</div>
+<div class="flex items-center gap-space-md">
+<span class="w-20 font-label-sm text-label-sm text-on-surface-variant shrink-0">Meja 05 (Patio)</span>
+<div class="flex-1 bg-surface-container-low h-7 rounded-lg relative overflow-hidden flex items-center px-2">
+<div class="absolute left-2/3 w-1/4 h-5 bg-tertiary-fixed rounded text-on-tertiary-fixed flex items-center px-2 font-label-sm text-label-sm truncate">
+                19:15 - 20:45 • Ahmad Fauzi (4p)
+              </div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN: Inspector Sidebar (Detail Reservasi Terpilih / Antrean) (4 cols on XL) -->
+<div class="xl:col-span-4 sticky top-20 flex flex-col gap-space-md">
+<!-- Card: Inspector Detail -->
+<div class="bg-surface-container-lowest rounded-2xl shadow-[0_4px_24px_-4px_rgba(90,56,37,0.08)] p-space-lg flex flex-col gap-space-md">
+<!-- Inspector Header -->
+<div class="flex items-start justify-between pb-space-sm border-b-0">
+<div>
+<div class="flex items-center gap-1.5 mb-1">
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold uppercase tracking-wider">
+                Confirmed / Siap Datang
+              </span>
+</div>
+<h2 class="font-headline-md text-headline-md text-primary">#RSV-2024-042</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Dibuat via Website • 23 Okt 2024, 21:15</p>
+</div>
+<button class="w-8 h-8 rounded-full bg-surface-container-low flex items-center justify-center text-on-surface-variant hover:text-on-surface" title="Tutup / Pin" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+<!-- Guest Profile Badge -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex items-center gap-space-sm">
+<div class="w-12 h-12 rounded-full bg-primary-container text-on-primary flex items-center justify-center text-lg font-headline-sm">
+            N
+          </div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-primary font-bold truncate">Ibu Nadia &amp; Rekan</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">0812-9876-5432</span>
+<span class="font-label-sm text-label-sm text-secondary font-medium flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[14px]">verified</span> VIP Member • 12x Kunjungan
+            </span>
+</div>
+</div>
+<!-- Table & Schedule Specification -->
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="p-space-sm rounded-xl bg-surface-container">
+<span class="font-label-sm text-label-sm text-on-surface-variant block uppercase">Meja Ditugaskan</span>
+<div class="flex items-center gap-1 mt-1">
+<span class="material-symbols-outlined text-secondary text-[18px]">table_restaurant</span>
+<span class="font-label-md text-label-md text-primary font-semibold">Meja 07 VIP</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Outdoor Gazebo</span>
+</div>
+<div class="p-space-sm rounded-xl bg-surface-container">
+<span class="font-label-sm text-label-sm text-on-surface-variant block uppercase">Jumlah Tamu</span>
+<div class="flex items-center gap-1 mt-1">
+<span class="material-symbols-outlined text-secondary text-[18px]">group</span>
+<span class="font-label-md text-label-md text-primary font-semibold">6 Orang</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Kapasitas Maks. 8</span>
+</div>
+<div class="col-span-2 p-space-sm rounded-xl bg-surface-container">
+<span class="font-label-sm text-label-sm text-on-surface-variant block uppercase">Jadwal &amp; Durasi Kunjungan</span>
+<div class="flex items-center justify-between mt-1">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-secondary text-[18px]">schedule</span>
+<span class="font-label-md text-label-md text-primary font-semibold">18:30 — 20:30 WIB</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-lowest font-label-sm text-label-sm text-on-surface-variant">Durasi: 2 Jam</span>
+</div>
+</div>
+</div>
+<!-- Special Request Note Box -->
+<div class="p-space-md rounded-xl bg-secondary-fixed/30 text-on-secondary-fixed">
+<div class="flex items-center gap-1 font-label-sm text-label-sm font-bold uppercase tracking-wider mb-1">
+<span class="material-symbols-outlined text-[16px]">celebration</span>
+<span>Catatan Khusus Pelanggan</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface italic">
+            “Tolong disiapkan piring kecil tambahan untuk kue ulang tahun &amp; lilin korek api, terima kasih!”
+          </p>
+</div>
+<!-- Pre-order Attachment Section -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Pre-Order Terhubung (3 Item)</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">Lunas DP (Rp50.000)</span>
+</div>
+<div class="space-y-1.5 mt-2">
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-on-surface">1x Ceremonial Uji Matcha Latte (Oat)</span>
+<span class="text-on-surface-variant">Rp38.000</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-on-surface">1x Artisanal Iced Vanilla Latte</span>
+<span class="text-on-surface-variant">Rp32.000</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-on-surface">1x Basque Burnt Cheesecake Slice</span>
+<span class="text-on-surface-variant">Rp45.000</span>
+</div>
+</div>
+<div class="pt-space-xs mt-space-xs flex items-center justify-between font-label-md text-label-md text-primary font-bold">
+<span>Total Pre-Order:</span>
+<span>Rp115.000</span>
+</div>
+</div>
+<!-- Action Buttons Flow -->
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<!-- Primary Check-in Button -->
+<button class="w-full py-3 rounded-full bg-primary-container text-on-primary font-label-lg text-label-lg shadow-[0_4px_16px_-4px_rgba(90,56,37,0.25)] hover:bg-primary transition-all flex items-center justify-center gap-space-xs" type="button">
+<span class="material-symbols-outlined text-[20px]">how_to_reg</span>
+<span>Tandai Tamu Tiba (Check-in)</span>
+</button>
+<!-- WhatsApp Reminder & Change Table -->
+<div class="grid grid-cols-2 gap-space-xs">
+<button class="py-2.5 px-space-xs rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-md text-label-md hover:bg-secondary-fixed-dim transition-colors flex items-center justify-center gap-1" type="button">
+<span class="material-symbols-outlined text-[17px]">chat</span>
+<span class="truncate">Kirim WA Pengingat</span>
+</button>
+<button class="py-2.5 px-space-xs rounded-full bg-surface-container-high text-on-surface font-label-md text-label-md hover:bg-surface-container-highest transition-colors flex items-center justify-center gap-1" type="button">
+<span class="material-symbols-outlined text-[17px]">swap_horiz</span>
+<span class="truncate">Ubah Meja / Jam</span>
+</button>
+</div>
+<!-- Danger Action -->
+<button class="w-full py-2 text-center text-error hover:bg-error-container/40 rounded-full font-label-md text-label-md transition-colors mt-1" type="button">
+            Batalkan Reservasi Ini
+          </button>
+</div>
+</div>
+<!-- Quick Tips & Table Rules Widget -->
+<div class="p-space-md rounded-2xl bg-surface-container-low shadow-[0_2px_8px_-2px_rgba(90,56,37,0.03)] flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[22px] shrink-0 mt-0.5">info</span>
+<div>
+<h4 class="font-label-md text-label-md text-primary font-semibold">Kebijakan Toleransi Keterlambatan</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 leading-relaxed">
+            Meja ditahan maksimal 15 menit dari jadwal booking. Jika tamu belum check-in melewati batas toleransi, status otomatis dialihkan ke antrean walk-in.
+          </p>
+</div>
+</div>
+</div>
+</div>
+</div></main></div></body></html>

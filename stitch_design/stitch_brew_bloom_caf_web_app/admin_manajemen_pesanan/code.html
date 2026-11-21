@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+
+<html lang="id"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-secondary-fixed-variant":"#3d4b2d","secondary-fixed-dim":"#bccca5","surface-container":"#f0eee8","on-tertiary-fixed":"#2c1600","on-background":"#1c1c18","primary-fixed-dim":"#eebca2","inverse-surface":"#31312d","secondary-fixed":"#d7e8c0","on-secondary-container":"#586747","background":"#fcf9f3","on-secondary":"#ffffff","surface-container-low":"#f6f3ed","on-primary-fixed-variant":"#623e2b","on-tertiary":"#ffffff","on-primary":"#ffffff","primary-fixed":"#ffdbca","on-secondary-fixed":"#131f06","surface":"#fcf9f3","tertiary-container":"#5b3912","outline":"#83746d","primary-container":"#5a3825","surface-container-lowest":"#ffffff","secondary-container":"#d5e6bd","surface-bright":"#fcf9f3","on-primary-container":"#d2a289","on-surface":"#1c1c18","inverse-primary":"#eebca2","error-container":"#ffdad6","secondary":"#546343","tertiary":"#412300","surface-container-high":"#ebe8e2","inverse-on-surface":"#f3f0ea","surface-tint":"#7c5641","on-tertiary-fixed-variant":"#623f18","error":"#ba1a1a","tertiary-fixed-dim":"#f0bd8b","surface-dim":"#dcdad4","surface-container-highest":"#e5e2dc","on-error":"#ffffff","tertiary-fixed":"#ffdcbd","on-surface-variant":"#50443e","on-primary-fixed":"#2f1405","outline-variant":"#d5c3bb","primary":"#412311","on-error-container":"#93000a","surface-variant":"#e5e2dc","on-tertiary-container":"#d4a373"},borderRadius:{DEFAULT:"0.25rem",lg:"0.5rem",xl:"0.75rem",full:"9999px"},spacing:{"space-md":"1rem","space-2xl":"3rem",margin:"1rem","space-sm":"0.5rem","space-lg":"1.5rem","space-xl":"2rem","margin-desktop":"3rem","space-xs":"0.25rem","margin-tablet":"2rem",gutter:"1rem","gutter-desktop":"1.5rem"},fontFamily:{"body-sm":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"headline-lg":["Playfair Display"],"label-md":["Plus Jakarta Sans"],"label-lg":["Plus Jakarta Sans"],"label-sm":["Plus Jakarta Sans"],"headline-md":["Playfair Display"],"headline-lg-mobile":["Playfair Display"],"display-lg-mobile":["Playfair Display"],"display-lg":["Playfair Display"],"currency-display":["Plus Jakarta Sans"],"headline-sm":["Playfair Display"]},fontSize:{"body-sm":["12px",{lineHeight:"18px",fontWeight:"400"}],"body-md":["14px",{lineHeight:"22px",fontWeight:"400"}],"body-lg":["16px",{lineHeight:"26px",fontWeight:"400"}],"headline-lg":["32px",{lineHeight:"40px",fontWeight:"600"}],"label-md":["12px",{lineHeight:"16px",letterSpacing:"0.02em",fontWeight:"600"}],"label-lg":["14px",{lineHeight:"20px",letterSpacing:"0.01em",fontWeight:"600"}],"label-sm":["11px",{lineHeight:"14px",letterSpacing:"0.04em",fontWeight:"600"}],"headline-md":["22px",{lineHeight:"30px",fontWeight:"500"}],"headline-lg-mobile":["26px",{lineHeight:"34px",fontWeight:"600"}],"display-lg-mobile":["36px",{lineHeight:"44px",letterSpacing:"-0.01em",fontWeight:"600"}],"display-lg":["48px",{lineHeight:"56px",letterSpacing:"-0.02em",fontWeight:"600"}],"currency-display":["16px",{lineHeight:"22px",letterSpacing:"-0.01em",fontWeight:"700"}],"headline-sm":["18px",{lineHeight:"26px",fontWeight:"500"}]}}}}</script></head><body class="bg-background font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-low shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between"><div class="flex flex-col flex-1 min-h-0"><div class="px-space-lg py-space-lg flex items-center gap-space-sm"><div class="w-10 h-10 rounded-xl bg-secondary-container flex items-center justify-center text-on-secondary-container shadow-[0_2px_8px_-2px_rgba(90,56,37,0.04)]"><span class="material-symbols-outlined text-[22px]">local_florist</span></div><div class="flex flex-col min-w-0"><span class="font-headline-sm text-headline-sm text-primary tracking-tight truncate">Brew &amp; Bloom</span><span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">Admin Back-Office</span></div></div><div class="px-space-md py-space-xs"><div class="px-space-sm py-space-xs font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant/70">Menu Utama</div></div><nav class="flex-1 px-space-md space-y-1 overflow-y-auto" data-active-classes="bg-primary-container text-on-primary font-semibold shadow-sm"><a class="group flex items-center justify-between px-space-sm py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="dashboard-overview" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">grid_view</span><span class="font-label-lg text-label-lg">Dashboard Overview</span></div></a><a aria-current="page" class="group flex items-center justify-between px-space-sm py-space-sm rounded-xl transition-all bg-primary-container text-on-primary font-semibold shadow-sm" data-path="manajemen-pesanan" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span class="font-label-lg text-label-lg">Manajemen Pesanan</span></div><span class="px-space-xs py-0.5 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm">5 Baru</span></a><a class="group flex items-center justify-between px-space-sm py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="manajemen-menu" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">coffee</span><span class="font-label-lg text-label-lg">Manajemen Menu</span></div></a><a class="group flex items-center justify-between px-space-sm py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="reservasi-meja" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">table_restaurant</span><span class="font-label-lg text-label-lg">Reservasi Meja</span></div></a><a class="group flex items-center justify-between px-space-sm py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="laporan-penjualan" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">analytics</span><span class="font-label-lg text-label-lg">Laporan Penjualan</span></div></a><a class="group flex items-center justify-between px-space-sm py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="ulasan-promo" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">auto_awesome</span><span class="font-label-lg text-label-lg">Ulasan &amp; Promo</span></div></a><a class="group flex items-center justify-between px-space-sm py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="pengaturan-kafe" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-label-lg text-label-lg">Pengaturan Kafe</span></div></a></nav></div><div class="p-space-md m-space-md rounded-xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(90,56,37,0.04)]"><div class="flex items-center justify-between gap-space-xs"><div class="flex items-center gap-space-xs min-w-0"><div class="w-9 h-9 rounded-full bg-primary-container flex items-center justify-center text-on-primary shrink-0"><span class="material-symbols-outlined text-[20px]">person</span></div><div class="flex flex-col min-w-0"><span class="font-label-md text-label-md text-on-surface font-semibold truncate">Sarah Administrator</span><span class="font-label-sm text-label-sm text-on-surface-variant truncate">Head Barista &amp; Manager</span></div></div><button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors shrink-0" title="Keluar" type="button"><span class="material-symbols-outlined text-[18px]">logout</span></button></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-lg"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant"><span class="material-symbols-outlined text-[18px] text-secondary">storefront</span><span>Brew &amp; Bloom</span><span class="text-outline-variant">/</span><span class="text-primary font-semibold">Back-Office Console</span></div><div class="hidden xl:flex items-center gap-space-xs px-space-sm py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed"><span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span><span class="font-label-sm text-label-sm font-medium">Kedai Buka • Dine-in &amp; Takeaway Aktif</span></div></div><div class="flex items-center gap-space-sm"><div class="relative hidden md:block w-72"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-outline">search</span><input class="w-full pl-9 pr-space-sm py-1.5 rounded-full bg-surface-container-lowest font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-secondary/30 transition-all" placeholder="Cari pesanan, barista, menu..." type="text"/></div><button class="relative w-9 h-9 rounded-full bg-surface-container-lowest flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error ring-2 ring-surface"></span></button><a class="inline-flex items-center gap-space-xs px-space-md py-1.5 rounded-full bg-primary-container text-on-primary font-label-md text-label-md shadow-[0_2px_8px_-2px_rgba(90,56,37,0.04)] hover:bg-primary transition-all" data-path="pos-kasir" href="#"><span class="material-symbols-outlined text-[18px]">add</span><span>+ Pesanan Baru / Kasir POS</span></a><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="relative pt-16 w-full px-space-lg min-h-screen bg-background"><div class="flex flex-col w-full pb-space-2xl">
+<!-- Top Headline & Live Overview Header -->
+<header class="flex flex-col xl:flex-row xl:items-end justify-between gap-space-md pt-space-lg pb-space-lg">
+<div class="flex flex-col max-w-2xl">
+<div class="flex items-center gap-space-xs mb-1">
+<span class="w-2 h-2 rounded-full bg-secondary animate-ping"></span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold">KDS &amp; POS Pipeline Aktif</span>
+<span class="text-outline-variant">•</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Update 12 detik lalu</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">Manajemen &amp; Alur Pesanan</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+        Kelola alur dapur barista, konfirmasi pembayaran, dan status penyajian pelanggan secara realtime.
+      </p>
+</div>
+<!-- Quick Stats Pill Carousel/Badges -->
+<div class="flex items-center gap-space-xs overflow-x-auto py-1 no-scrollbar shrink-0">
+<button class="flex items-center gap-space-xs px-space-md py-1.5 rounded-full bg-primary-container text-on-primary shadow-sm transition-all hover:opacity-95" type="button">
+<span class="font-label-md text-label-md">Semua</span>
+<span class="px-1.5 py-0.5 rounded-full bg-primary text-on-primary font-label-sm text-label-sm">53</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-1.5 rounded-full bg-surface-container-lowest text-on-surface-variant shadow-sm hover:bg-surface-container transition-all" type="button">
+<span class="font-label-md text-label-md">Menunggu Konfirmasi</span>
+<span class="px-1.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm">3</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-1.5 rounded-full bg-surface-container-lowest text-on-surface-variant shadow-sm hover:bg-surface-container transition-all" type="button">
+<span class="font-label-md text-label-md">Sedang Diseduh</span>
+<span class="px-1.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm">5</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-1.5 rounded-full bg-surface-container-lowest text-on-surface-variant shadow-sm hover:bg-surface-container transition-all" type="button">
+<span class="font-label-md text-label-md">Siap Diantar</span>
+<span class="px-1.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">4</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-1.5 rounded-full bg-surface-container-lowest text-on-surface-variant shadow-sm hover:bg-surface-container transition-all" type="button">
+<span class="font-label-md text-label-md">Selesai</span>
+<span class="px-1.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">41</span>
+</button>
+</div>
+</header>
+<!-- Filter & Action Controls Bar -->
+<section class="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm mb-space-lg flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-space-md">
+<!-- Left Filters -->
+<div class="flex flex-wrap items-center gap-space-sm">
+<!-- Layanan Filter -->
+<div class="flex items-center bg-surface-container-low p-1 rounded-xl">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-lowest font-label-sm text-label-sm text-primary font-bold shadow-sm" type="button">Semua Layanan</button>
+<button class="px-3 py-1.5 rounded-lg text-on-surface-variant font-label-sm text-label-sm hover:text-on-surface" type="button">Dine-in</button>
+<button class="px-3 py-1.5 rounded-lg text-on-surface-variant font-label-sm text-label-sm hover:text-on-surface" type="button">Takeaway</button>
+</div>
+<!-- Pembayaran Filter -->
+<div class="flex items-center bg-surface-container-low p-1 rounded-xl">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-lowest font-label-sm text-label-sm text-primary font-bold shadow-sm" type="button">Semua Bayar</button>
+<button class="px-3 py-1.5 rounded-lg text-on-surface-variant font-label-sm text-label-sm hover:text-on-surface" type="button">QRIS</button>
+<button class="px-3 py-1.5 rounded-lg text-on-surface-variant font-label-sm text-label-sm hover:text-on-surface" type="button">VA Bank</button>
+<button class="px-3 py-1.5 rounded-lg text-on-surface-variant font-label-sm text-label-sm hover:text-on-surface" type="button">Kasir</button>
+</div>
+</div>
+<!-- Right Controls: Search & Refresh -->
+<div class="flex items-center gap-space-sm flex-1 lg:max-w-md justify-end">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[18px] text-outline">search</span>
+<input class="w-full pl-10 pr-4 py-2 bg-surface-container-low rounded-xl font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-secondary/40 transition-all" placeholder="Cari no. pesanan, nama pelanggan, atau nomor meja..." type="text"/>
+</div>
+<button class="inline-flex items-center gap-1.5 px-space-md py-2 bg-surface-container-low text-primary rounded-xl font-label-md text-label-md shrink-0 hover:bg-surface-container transition-colors shadow-sm" title="Perbarui daftar realtime" type="button">
+<span class="material-symbols-outlined text-[18px]">refresh</span>
+<span class="hidden sm:inline">Refresh Antrean</span>
+</button>
+</div>
+</section>
+<!-- Main 2-Column Split View (Master - Detail) -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start">
+<!-- LEFT COLUMN: Order Pipeline & Master Table (approx 60% -> 7 cols on XL) -->
+<div class="xl:col-span-7 flex flex-col gap-space-md min-w-0">
+<!-- Quick Micro-Summary Alert / Kitchen Capacity Indicator -->
+<div class="bg-secondary-fixed/50 rounded-2xl p-space-md flex items-center justify-between text-on-secondary-fixed shadow-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center text-on-secondary shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[20px]">coffee_maker</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md font-bold truncate">Dapur Barista Beroperasi Normal</span>
+<span class="font-body-sm text-body-sm text-on-secondary-fixed-variant truncate">Rata-rata waktu brewing: 4.8 menit / pesanan • 2 Barista aktif</span>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<span class="px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">9 Antrean Total</span>
+</div>
+</div>
+<!-- Table Container -->
+<div class="bg-surface-container-lowest rounded-2xl shadow-sm overflow-hidden">
+<div class="p-space-md flex items-center justify-between bg-surface-container-lowest">
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm text-primary">Antrean Berjalan</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-medium">5 Aktif Ditampilkan</span>
+</div>
+<div class="flex items-center gap-1 font-body-sm text-body-sm text-on-surface-variant">
+<span>Urutkan:</span>
+<span class="font-semibold text-primary">Terbaru Masuk</span>
+<span class="material-symbols-outlined text-[16px]">expand_more</span>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-3 px-4">No. Pesanan &amp; Meja</th>
+<th class="py-3 px-4">Pelanggan</th>
+<th class="py-3 px-4">Ringkasan Item</th>
+<th class="py-3 px-4">Total &amp; Bayar</th>
+<th class="py-3 px-4 text-center">Status Alur</th>
+</tr>
+</thead>
+<tbody class="divide-y-0 text-body-md text-on-surface">
+<!-- Row 1 (SELECTED STATE - ORD-0892) -->
+<tr class="bg-primary-fixed/20 hover:bg-primary-fixed/30 transition-colors cursor-pointer relative shadow-inner">
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-currency-display text-currency-display text-primary">#ORD-0892</span>
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary font-semibold mt-0.5">Meja 04 (Dine-in)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">14:15 WIB</span>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-primary font-bold">Sarah Anindya</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[12px]">0812-3456-7890</span>
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-secondary text-[11px] mt-0.5">
+<span class="material-symbols-outlined text-[13px]">military_tech</span> VIP Member
+                    </span>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col max-w-[220px]">
+<span class="font-label-md text-label-md text-on-surface font-semibold">3 Item</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2 text-[12px]">
+                      Iced Caramel Macchiato, Butter Croissant, Cafe Latte
+                    </span>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-currency-display text-currency-display text-primary">Rp79.200</span>
+<div class="inline-flex items-center gap-1 mt-1">
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">QRIS Lunas</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top text-center">
+<span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-bold shadow-sm animate-pulse">
+<span class="material-symbols-outlined text-[14px]">local_cafe</span> Sedang Diseduh
+                  </span>
+</td>
+</tr>
+<!-- Row 2 (ORD-0893) -->
+<tr class="hover:bg-surface-container-low transition-colors cursor-pointer">
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-currency-display text-currency-display text-on-surface">#ORD-0893</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium mt-0.5">Takeaway</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">14:21 WIB</span>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Reza Pratama</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[12px]">0818-9921-2310</span>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col max-w-[220px]">
+<span class="font-label-md text-label-md text-on-surface font-semibold">1 Item</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[12px] truncate">
+                      Matcha Organik Dingin
+                    </span>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-currency-display text-currency-display text-on-surface">Rp30.000</span>
+<div class="inline-flex items-center gap-1 mt-1">
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">QRIS Lunas</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top text-center">
+<span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">hourglass_top</span> Menunggu Konfirmasi
+                  </span>
+</td>
+</tr>
+<!-- Row 3 (ORD-0891) -->
+<tr class="hover:bg-surface-container-low transition-colors cursor-pointer">
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-currency-display text-currency-display text-on-surface">#ORD-0891</span>
+<span class="font-label-sm text-label-sm text-secondary font-semibold mt-0.5">Meja 02 (Dine-in)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">14:10 WIB</span>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Maya Salsabila</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[12px]">Pelanggan Walk-in</span>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col max-w-[220px]">
+<span class="font-label-md text-label-md text-on-surface font-semibold">2 Item</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[12px] truncate">
+                      Kopi Susu Aren, Croissant
+                    </span>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-currency-display text-currency-display text-on-surface">Rp46.000</span>
+<div class="inline-flex items-center gap-1 mt-1">
+<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-medium">Bayar di Kasir</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top text-center">
+<span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-tertiary-container text-on-tertiary-container font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">point_of_sale</span> Menunggu Kasir
+                  </span>
+</td>
+</tr>
+<!-- Row 4 (ORD-0890) -->
+<tr class="hover:bg-surface-container-low transition-colors cursor-pointer">
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-currency-display text-currency-display text-on-surface">#ORD-0890</span>
+<span class="font-label-sm text-label-sm text-secondary font-semibold mt-0.5">Meja 07 (Dine-in)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">13:58 WIB</span>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Budi Santoso</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[12px]">0857-1122-3344</span>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col max-w-[220px]">
+<span class="font-label-md text-label-md text-on-surface font-semibold">4 Item</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[12px] truncate">
+                      Americano, Espresso, 2x Cheesecake
+                    </span>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-currency-display text-currency-display text-on-surface">Rp104.000</span>
+<div class="inline-flex items-center gap-1 mt-1">
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">BCA VA Lunas</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top text-center">
+<span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm font-semibold shadow-sm">
+<span class="material-symbols-outlined text-[14px]">dinner_dining</span> Siap Diantar
+                  </span>
+</td>
+</tr>
+<!-- Row 5 (ORD-0889) -->
+<tr class="hover:bg-surface-container-low transition-colors cursor-pointer opacity-70 hover:opacity-100">
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-currency-display text-currency-display text-on-surface-variant">#ORD-0889</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium mt-0.5">Takeaway</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">13:45 WIB</span>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-medium">Anita Wijaya</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[12px]">Pelanggan Reguler</span>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col max-w-[220px]">
+<span class="font-label-md text-label-md text-on-surface font-medium">2 Item</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[12px] truncate">
+                      Cappuccino, Sandwich
+                    </span>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-currency-display text-currency-display text-on-surface-variant">Rp59.000</span>
+<div class="inline-flex items-center gap-1 mt-1">
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">QRIS Lunas</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top text-center">
+<span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> Selesai
+                  </span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination & Realtime indicator footer -->
+<div class="p-space-md bg-surface-container-low flex flex-col sm:flex-row items-center justify-between gap-space-sm text-body-sm text-on-surface-variant">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span>Menampilkan 5 dari 53 antrean hari ini</span>
+</div>
+<div class="flex items-center gap-1">
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors disabled:opacity-40" disabled="" type="button">
+<span class="material-symbols-outlined text-[16px]">chevron_left</span>
+</button>
+<span class="px-3 py-1 rounded-lg bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold">1</span>
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors" type="button">
+<span class="font-label-sm text-label-sm">2</span>
+</button>
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors" type="button">
+<span class="font-label-sm text-label-sm">3</span>
+</button>
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Live Kitchen Barista Visual Station Cards (Bento Mini Pipeline) -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<!-- Station 1: Espresso Bar -->
+<div class="bg-surface-container-lowest p-space-md rounded-2xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold">Barista Station 1</span>
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+</div>
+<span class="font-headline-sm text-headline-sm text-primary mb-1">Espresso &amp; Milk</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-3">La Marzocco PB • 3 antrean racikan</p>
+<div class="w-full bg-surface-container-low h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary-container h-full rounded-full w-3/4"></div>
+</div>
+</div>
+<!-- Station 2: Manual Brew & Mocktail -->
+<div class="bg-surface-container-lowest p-space-md rounded-2xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold">Barista Station 2</span>
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+</div>
+<span class="font-headline-sm text-headline-sm text-primary mb-1">Manual Pour-over</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-3">V60 Gayo &amp; Cold Bloom • 1 antrean</p>
+<div class="w-full bg-surface-container-low h-1.5 rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full w-1/3"></div>
+</div>
+</div>
+<!-- Station 3: Bakery & Kitchen Warm-up -->
+<div class="bg-surface-container-lowest p-space-md rounded-2xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold">Pastry Station</span>
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+</div>
+<span class="font-headline-sm text-headline-sm text-primary mb-1">Oven &amp; Pastry</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-3">Croissant &amp; Bagel • 2 item oven</p>
+<div class="w-full bg-surface-container-low h-1.5 rounded-full overflow-hidden">
+<div class="bg-tertiary h-full rounded-full w-1/2"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN: Order Detail Inspector Drawer / Detail Card (approx 40% -> 5 cols on XL) -->
+<div class="xl:col-span-5 flex flex-col gap-space-md sticky top-20">
+<!-- Detail Card Canvas -->
+<div class="bg-surface-container-lowest rounded-2xl shadow-md p-space-lg flex flex-col">
+<!-- Inspector Card Header -->
+<div class="flex items-start justify-between pb-space-md">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-bold">Pesanan Terpilih</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">14:15:22 WIB</span>
+</div>
+<h2 class="font-headline-md text-headline-md text-primary mt-1">Rincian #ORD-0892</h2>
+</div>
+<!-- Print Thermal Receipt Button -->
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-container-low text-primary hover:bg-surface-container transition-colors shadow-sm font-label-md text-label-md" title="Cetak Struk Thermal 58mm/80mm" type="button">
+<span class="material-symbols-outlined text-[18px]">print</span>
+<span>Cetak Struk</span>
+</button>
+</div>
+<!-- Order Meta Box (Warm botanical paper tone) -->
+<div class="bg-surface-container-low rounded-xl p-space-md mb-space-md flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">Tipe Penyajian</span>
+<div class="flex items-center gap-1 font-label-md text-label-md text-primary font-bold">
+<span class="material-symbols-outlined text-[16px] text-secondary">table_restaurant</span>
+<span>Dine-in (Meja 04)</span>
+</div>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">Zona Tempat Duduk</span>
+<span class="font-body-sm text-body-sm text-on-surface">Indoor Botanical AC (Garden Wing)</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">Nama Pemesan</span>
+<span class="font-label-md text-label-md text-primary font-bold">Sarah Anindya (0812-3456-7890)</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">Metode Pembayaran</span>
+<span class="font-label-md text-label-md text-secondary font-bold">QRIS Merchant BCA (Lunas)</span>
+</div>
+</div>
+<!-- Item Checklist for Barista / Kitchen Display Checklist -->
+<div class="flex flex-col mb-space-md">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant font-bold">Checklist Barista &amp; Dapur</span>
+<span class="font-label-sm text-label-sm text-secondary font-semibold">2 dari 3 Selesai</span>
+</div>
+<div class="space-y-space-sm">
+<!-- Item 1: Iced Caramel Macchiato -->
+<div class="p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors flex items-start justify-between gap-space-sm">
+<div class="flex items-start gap-space-xs min-w-0">
+<button class="w-5 h-5 rounded bg-secondary text-on-secondary flex items-center justify-center mt-0.5 shrink-0 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</button>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="font-label-md text-label-md text-primary font-bold">1x Iced Caramel Macchiato</span>
+<span class="px-1.5 py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm">Dingin 12oz</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[12px] mt-0.5">
+                    Gula Normal 100% • Susu Oat Plant-based (+Rp8.000)
+                  </span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold shrink-0">
+                ✓ Siap Diseduh
+              </span>
+</div>
+<!-- Item 2: Butter Croissant -->
+<div class="p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors flex items-start justify-between gap-space-sm">
+<div class="flex items-start gap-space-xs min-w-0">
+<button class="w-5 h-5 rounded bg-secondary text-on-secondary flex items-center justify-center mt-0.5 shrink-0 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</button>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="font-label-md text-label-md text-primary font-bold">1x Butter Croissant Artisanal</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm">Pastry Dapur</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[12px] mt-0.5">
+                    Instruksi: Dihangatkan / Warm di oven 180°C selama 2 menit
+                  </span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold shrink-0">
+                ✓ Dihangatkan
+              </span>
+</div>
+<!-- Item 3: Café Latte (Panas) - Pending/Sedang Dibuat -->
+<div class="p-space-sm rounded-xl bg-tertiary-fixed/30 hover:bg-tertiary-fixed/40 transition-colors flex items-start justify-between gap-space-sm">
+<div class="flex items-start gap-space-xs min-w-0">
+<button class="w-5 h-5 rounded bg-surface-container-highest text-transparent hover:text-on-surface-variant flex items-center justify-center mt-0.5 shrink-0" type="button">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</button>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="font-label-md text-label-md text-primary font-bold">1x Café Latte Single Origin</span>
+<span class="px-1.5 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm">Panas 8oz</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[12px] mt-0.5">
+                    Steam Microfoam Oat Milk • Single Shot Espresso House Blend
+                  </span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-bold shrink-0 animate-pulse">
+                Sedang Dibuat
+              </span>
+</div>
+</div>
+<!-- Kitchen Note Box -->
+<div class="mt-space-sm p-3 rounded-xl bg-tertiary-fixed-dim/20 flex items-start gap-2">
+<span class="material-symbols-outlined text-[18px] text-tertiary shrink-0 mt-0.5">edit_note</span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm font-bold text-tertiary">Catatan Khusus Pelanggan:</span>
+<p class="font-body-sm text-body-sm text-on-surface italic">"Gula cair dipisah sedikit di shot glass kecil, terima kasih banyak!"</p>
+</div>
+</div>
+</div>
+<!-- Rincian Biaya (Price Breakdown) -->
+<div class="p-space-md rounded-xl bg-surface-container-low mb-space-lg flex flex-col gap-1.5">
+<div class="flex items-center justify-between font-body-sm text-body-sm text-on-surface-variant">
+<span>Subtotal (3 item)</span>
+<span>Rp90.000</span>
+</div>
+<div class="flex items-center justify-between font-body-sm text-body-sm text-secondary font-medium">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">loyalty</span> Diskon Voucher (BLOOMPAGI -20%)
+            </span>
+<span>-Rp18.000</span>
+</div>
+<div class="flex items-center justify-between font-body-sm text-body-sm text-on-surface-variant">
+<span>PB1 Pajak Restoran (10%)</span>
+<span>Rp7.200</span>
+</div>
+<div class="h-px bg-surface-container my-1"></div>
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-primary font-bold">Total Lunas</span>
+<span class="font-label-sm text-label-sm text-secondary font-medium">QRIS Merchant BCA Auto-settled</span>
+</div>
+<span class="font-headline-sm text-headline-sm text-primary font-bold">Rp79.200</span>
+</div>
+</div>
+<!-- Status Progression Action Controls -->
+<div class="flex flex-col gap-space-sm mt-auto">
+<!-- Primary CTA Button -->
+<button class="w-full py-3 px-space-md rounded-full bg-primary-container text-on-primary font-label-lg text-label-lg font-bold shadow-md hover:bg-primary transition-all flex items-center justify-center gap-2 group" type="button">
+<span class="material-symbols-outlined text-[20px] transition-transform group-hover:scale-110">done_all</span>
+<span>Tandai Siap Diantar / Selesai Diseduh</span>
+</button>
+<!-- Secondary Row Buttons -->
+<div class="grid grid-cols-2 gap-space-sm">
+<button class="py-2.5 px-3 rounded-full bg-surface-container-high text-primary font-label-md text-label-md hover:bg-surface-container-highest transition-colors flex items-center justify-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[18px]">receipt</span>
+<span>Cetak KOT Barista</span>
+</button>
+<button class="py-2.5 px-3 rounded-full bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors flex items-center justify-center gap-1.5 font-label-md text-label-md" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+<span>Ubah Meja / Item</span>
+</button>
+</div>
+<!-- Danger Action Link -->
+<div class="text-center pt-1">
+<button class="inline-flex items-center gap-1 font-label-sm text-label-sm text-error hover:underline transition-all" type="button">
+<span class="material-symbols-outlined text-[14px]">cancel</span>
+<span>Batalkan Pesanan Ini (Memerlukan Otorisasi Manajer)</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></main></div></body></html>
