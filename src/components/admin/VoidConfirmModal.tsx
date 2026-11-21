@@ -18,7 +18,7 @@ export const VoidConfirmModal: React.FC<VoidConfirmModalProps> = ({ order, onClo
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Available managers/owners for hint
-  const supervisors = staffList.filter((s) => s.role === 'owner' || s.role === 'manajer');
+  const supervisors = staffList.filter((s) => s.role === 'owner' || s.role === 'manager');
 
   const handleConfirm = (e: React.FormEvent) => {
     e.preventDefault();

@@ -6,7 +6,14 @@ import { Order, OrderStatus } from '../../types';
 
 export const CustomerDashboardPage: React.FC = () => {
   const { currentUser, logout } = useAuth();
-  const { orders, reservations, formatPrice, addToCart, menuItems } = useCafe();
+  const { orders, reservations, addToCart, menuItems, settings } = useCafe();
+
+  const formatPrice = (amount: number) =>
+    new Intl.NumberFormat('id-ID', {
+      style: 'currency',
+      currency: settings.currency || 'IDR',
+      minimumFractionDigits: 0,
+    }).format(amount);
   const navigate = useNavigate();
 
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
@@ -25,8 +32,8 @@ export const CustomerDashboardPage: React.FC = () => {
   // Customer reservations
   const customerReservations = reservations.filter(
     (r) =>
-      r.customerName.toLowerCase().includes(currentUser?.name.toLowerCase() || 'sarah') ||
-      r.customerPhone === currentUser?.phone
+      r.guestName.toLowerCase().includes(currentUser?.name.toLowerCase() || 'sarah') ||
+      r.guestPhone === currentUser?.phone
   );
 
   const getStatusBadge = (status: OrderStatus) => {
@@ -56,14 +63,19 @@ export const CustomerDashboardPage: React.FC = () => {
     order.items.forEach((item) => {
       const original = menuItems.find((m) => m.id === item.menuItemId);
       if (original) {
-        addToCart(original, {
-          quantity: item.quantity,
-          temperature: item.temperature,
-          sweetness: item.sweetness,
-          milk: item.milk,
-          extraShot: item.extraShot,
-          notes: item.notes,
-        });
+        addToCart({
+            menuItemId: original.id,
+            name: original.name,
+            price: item.price,
+            basePrice: item.basePrice,
+            quantity: item.quantity,
+            temperature: item.temperature,
+            sweetness: item.sweetness,
+            milk: item.milk,
+            extraShot: item.extraShot,
+            notes: item.notes,
+            image: original.image,
+          });
       }
     });
     navigate('/checkout');
@@ -382,7 +394,7 @@ export const CustomerDashboardPage: React.FC = () => {
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="font-mono font-bold text-sm text-primary">
-                          {res.reservationCode}
+                          {res.reservationNumber}
                         </span>
                         <span
                           className={`text-[11px] px-2.5 py-0.5 rounded-full font-semibold capitalize ${
@@ -395,7 +407,7 @@ export const CustomerDashboardPage: React.FC = () => {
                         </span>
                       </div>
                       <p className="text-xs font-semibold text-on-surface mt-1">
-                        {res.date} • {res.time} WIB ({res.guestCount} Orang)
+                        {res.date} • {res.timeSlot} WIB ({res.guestCount} Orang)
                       </p>
                       <p className="text-xs text-on-surface-variant mt-0.5">
                         Area: {res.zone === 'indoor' ? 'Indoor Botanical' : res.zone === 'outdoor' ? 'Outdoor Garden' : 'Mezzanine View'} • Meja: {res.tableNumber || 'Ditentukan Kasir'}

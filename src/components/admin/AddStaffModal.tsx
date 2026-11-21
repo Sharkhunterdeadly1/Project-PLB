@@ -12,14 +12,14 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({ onClose }) => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [role, setRole] = useState<StaffRole>('kasir');
+  const [role, setRole] = useState<StaffRole>('cashier');
   const [shift, setShift] = useState<'Pagi' | 'Siang' | 'Penuh'>('Pagi');
   const [pin, setPin] = useState('1234');
 
   const roleTitles: Record<StaffRole, string> = {
     owner: 'Pemilik Usaha (Café Owner)',
-    manajer: 'General Manager & Supervisor',
-    kasir: 'Kasir POS & Front of House',
+    manager: 'General Manager & Supervisor',
+    cashier: 'Kasir POS & Front of House',
     barista: 'Barista & Kitchen Display',
     waiter: 'Floor Service & Guest Host',
   };

@@ -361,7 +361,7 @@ export const CafeProvider: React.FC<{ children: React.ReactNode }> = ({ children
     authorizerPin: string
   ): { success: boolean; error?: string; voidLog?: VoidAuditLog } => {
     // Validate PIN against managers or owners
-    const validAuthorizers = staffList.filter((s) => s.role === 'owner' || s.role === 'manajer');
+    const validAuthorizers = staffList.filter((s) => s.role === 'owner' || s.role === 'manager');
     const authorizer = validAuthorizers.find((s) => s.pin === authorizerPin);
 
     if (!authorizer) {

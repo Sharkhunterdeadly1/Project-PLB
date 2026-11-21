@@ -97,9 +97,9 @@ export const RoleSwitcher: React.FC = () => {
 
             {/* Kasir */}
             <button
-              onClick={() => handleRoleChange('kasir')}
+              onClick={() => handleRoleChange('cashier')}
               className={`flex items-center justify-between p-2 rounded-xl text-left transition-all ${
-                currentRole === 'kasir'
+                currentRole === 'cashier'
                   ? 'bg-secondary-container text-on-secondary-container font-bold'
                   : 'hover:bg-surface-container text-on-surface'
               }`}
@@ -113,7 +113,7 @@ export const RoleSwitcher: React.FC = () => {
                   <p className="font-body-sm text-[10px] text-on-surface-variant">POS &amp; Buat Pesanan (PIN: 1234)</p>
                 </div>
               </div>
-              {currentRole === 'kasir' && (
+              {currentRole === 'cashier' && (
                 <span className="material-symbols-outlined text-[16px] text-secondary">check</span>
               )}
             </button>
@@ -143,9 +143,9 @@ export const RoleSwitcher: React.FC = () => {
 
             {/* Manajer Kafe */}
             <button
-              onClick={() => handleRoleChange('manajer')}
+              onClick={() => handleRoleChange('manager')}
               className={`flex items-center justify-between p-2 rounded-xl text-left transition-all ${
-                currentRole === 'manajer'
+                currentRole === 'manager'
                   ? 'bg-secondary-container text-on-secondary-container font-bold'
                   : 'hover:bg-surface-container text-on-surface'
               }`}
@@ -159,7 +159,7 @@ export const RoleSwitcher: React.FC = () => {
                   <p className="font-body-sm text-[10px] text-on-surface-variant">Otorisasi Void PIN: 9901</p>
                 </div>
               </div>
-              {currentRole === 'manajer' && (
+              {currentRole === 'manager' && (
                 <span className="material-symbols-outlined text-[16px] text-secondary">check</span>
               )}
             </button>
