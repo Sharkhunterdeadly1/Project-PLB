@@ -1,11 +1,18 @@
 import React, { useState } from 'react';
 import { useCafe } from '../../context/CafeContext';
+import { useAuth } from '../../context/AuthContext';
 import { SalesExportModal } from '../../components/admin/SalesExportModal';
 
 export const AdminReportsPage: React.FC = () => {
-  const { orders, menuItems } = useCafe();
+  const { orders, menuItems, expenses } = useCafe();
+  const { hasPermission } = useAuth();
   const [period, setPeriod] = useState('Bulan Ini (Oktober 2024)');
   const [showExportModal, setShowExportModal] = useState(false);
+
+  const canViewFullProfit = hasPermission('reports:profit_full');
+  const validOrders = orders.filter((o) => o.status !== 'void');
+  const totalSales = validOrders.reduce((s, o) => s + o.total, 0);
+  const totalExpenses = expenses.reduce((s, e) => s + e.amount, 0);
 
   // Top 5 selling items
   const topItems = [...menuItems].sort((a, b) => (b.salesCount || 0) - (a.salesCount || 0)).slice(0, 5);
@@ -22,10 +29,12 @@ export const AdminReportsPage: React.FC = () => {
             </span>
           </div>
           <h1 className="font-headline-lg text-primary tracking-tight text-[28px] sm:text-[34px]">
-            Laporan Penjualan &amp; Analitik Keuangan
+            {canViewFullProfit ? 'Laporan Penjualan & Analitik Keuangan' : 'Laporan Operasional Harian'}
           </h1>
           <p className="font-body-md text-on-surface-variant text-[13px]">
-            Rekapitulasi pendapatan kotor, margin laba bersih, metode bayar favorit, serta buku besar POS.
+            {canViewFullProfit
+              ? 'Rekapitulasi pendapatan kotor, estimasi laba bersih, pengeluaran, metode bayar, dan buku besar POS.'
+              : 'Rekapitulasi volume penjualan operasional, metode bayar, produk terlaris, dan antrean transaksi.'}
           </p>
         </div>
 
@@ -67,19 +76,35 @@ export const AdminReportsPage: React.FC = () => {
           <span className="text-[11px] text-outline">Target bulanan: Rp130.000.000</span>
         </div>
 
-        <div className="p-5 rounded-2xl bg-surface-container-lowest shadow-sm border border-outline-variant/20 flex flex-col justify-between">
-          <span className="text-[11px] font-bold text-secondary uppercase tracking-wider">Laba Bersih Operasional</span>
-          <div className="my-2">
-            <h3 className="font-currency-display text-[26px] font-bold text-primary">
-              Rp46.194.500
-            </h3>
-            <span className="text-secondary text-[12px] font-semibold flex items-center gap-1 mt-0.5">
-              <span className="material-symbols-outlined text-[16px]">verified</span>
-              Margin Bersih: 37.0%
-            </span>
+        {canViewFullProfit ? (
+          <div className="p-5 rounded-2xl bg-surface-container-lowest shadow-sm border border-outline-variant/20 flex flex-col justify-between">
+            <span className="text-[11px] font-bold text-secondary uppercase tracking-wider">Laba Bersih Estimasi</span>
+            <div className="my-2">
+              <h3 className="font-currency-display text-[26px] font-bold text-primary">
+                Rp{(46194500 + totalSales - totalExpenses).toLocaleString('id-ID')}
+              </h3>
+              <span className="text-secondary text-[12px] font-semibold flex items-center gap-1 mt-0.5">
+                <span className="material-symbols-outlined text-[16px]">verified</span>
+                Akses Finansial Owner
+              </span>
+            </div>
+            <span className="text-[11px] text-outline">Setelah HPP &amp; Rp{totalExpenses.toLocaleString('id-ID')} beban</span>
           </div>
-          <span className="text-[11px] text-outline">Setelah HPP bahan &amp; biaya utilitas</span>
-        </div>
+        ) : (
+          <div className="p-5 rounded-2xl bg-surface-container-lowest shadow-sm border border-outline-variant/20 flex flex-col justify-between">
+            <span className="text-[11px] font-bold text-secondary uppercase tracking-wider">Pesanan Selesai</span>
+            <div className="my-2">
+              <h3 className="font-currency-display text-[26px] font-bold text-primary">
+                {orders.filter((o) => o.status === 'selesai').length} / {orders.length}
+              </h3>
+              <span className="text-secondary text-[12px] font-semibold flex items-center gap-1 mt-0.5">
+                <span className="material-symbols-outlined text-[16px]">check_circle</span>
+                Ringkasan Operasional
+              </span>
+            </div>
+            <span className="text-[11px] text-outline">Laporan profit bersih khusus Owner</span>
+          </div>
+        )}
 
         <div className="p-5 rounded-2xl bg-surface-container-lowest shadow-sm border border-outline-variant/20 flex flex-col justify-between">
           <span className="text-[11px] font-bold text-secondary uppercase tracking-wider">Average Order Value (AOV)</span>

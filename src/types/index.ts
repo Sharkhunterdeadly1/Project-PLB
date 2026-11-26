@@ -1,21 +1,76 @@
 export type StaffRole = 'owner' | 'manager' | 'cashier' | 'barista' | 'waiter';
 export type UserRole = 'customer' | 'cashier' | 'barista' | 'manager' | 'owner';
 
+export type Permission =
+  | 'dashboard:owner'
+  | 'dashboard:manager'
+  | 'dashboard:cashier'
+  | 'dashboard:barista'
+  | 'dashboard:customer'
+  | 'pos:access'
+  | 'pos:discount'
+  | 'pos:split_payment'
+  | 'pos:shift_manage'
+  | 'orders:view_all'
+  | 'orders:view_kitchen'
+  | 'orders:view_own'
+  | 'orders:create'
+  | 'orders:update_kitchen'
+  | 'orders:update_complete'
+  | 'orders:void_request'
+  | 'orders:void_authorize'
+  | 'orders:refund_authorize'
+  | 'menu:view'
+  | 'menu:manage'
+  | 'category:manage'
+  | 'inventory:view'
+  | 'inventory:adjust'
+  | 'inventory:restock'
+  | 'supplier:manage'
+  | 'expenses:view'
+  | 'expenses:manage'
+  | 'reports:operational'
+  | 'reports:financial'
+  | 'reports:profit_full'
+  | 'reports:export'
+  | 'staff:view'
+  | 'staff:manage'
+  | 'staff:manage_security'
+  | 'staff:attendance'
+  | 'roles:manage'
+  | 'reservations:view'
+  | 'reservations:manage'
+  | 'reservations:checkin'
+  | 'reservations:own'
+  | 'customers:view'
+  | 'customers:manage'
+  | 'audit:view_all'
+  | 'audit:view_operational'
+  | 'audit:export'
+  | 'settings:operational'
+  | 'settings:business_security';
+
 export interface User {
   id: string;
   name: string;
   email: string;
   username?: string;
   phone: string;
+  address?: string;
   role: UserRole;
   roleTitle: string;
   avatarUrl?: string;
   pin?: string;
+  /**
+   * Simulated salted SHA-256 hex digest in frontend demo mode.
+   * Never store or transmit plaintext passwords in production; replace with backend auth API.
+   */
   passwordHash?: string;
   shift?: 'Pagi' | 'Siang' | 'Penuh';
   active: boolean;
   createdAt: string;
   loyaltyPoints?: number;
+  loyaltyStamps?: number;
   favoriteItems?: string[];
 }
 
@@ -33,9 +88,22 @@ export interface Staff {
   active: boolean;
   lastActive: string;
   avatarUrl?: string;
+  ordersHandledToday?: number;
+  avgPrepMinutes?: number;
+  rating?: number;
 }
 
 export type MenuCategory = 'all' | 'coffee' | 'non-coffee' | 'artisan-tea' | 'food' | 'pastry';
+
+export interface CategoryItem {
+  id: string;
+  slug: Exclude<MenuCategory, 'all'> | string;
+  name: string;
+  description: string;
+  icon: string;
+  active: boolean;
+  sortOrder: number;
+}
 
 export interface MenuItemOption {
   temperatures?: ('Dingin' | 'Hangat')[];
@@ -78,11 +146,17 @@ export interface CartItem {
 
 export type OrderStatus = 'menunggu' | 'proses' | 'siap' | 'selesai' | 'void';
 export type ServiceType = 'dine-in' | 'takeaway';
-export type PaymentMethod = 'qris' | 'kasir' | 'va' | 'ewallet' | 'cash' | 'card';
+export type PaymentMethod = 'qris' | 'kasir' | 'va' | 'ewallet' | 'cash' | 'card' | 'split';
+
+export interface SplitPaymentDetail {
+  method: Exclude<PaymentMethod, 'split'>;
+  amount: number;
+}
 
 export interface Order {
   id: string;
   orderNumber: string;
+  customerId?: string;
   customerName: string;
   customerPhone: string;
   tableNumber?: string;
@@ -96,9 +170,11 @@ export interface Order {
   cashReceived?: number;
   cashChange?: number;
   paymentMethod: PaymentMethod;
-  paymentStatus: 'lunas' | 'belum_bayar';
+  splitPayments?: SplitPaymentDetail[];
+  paymentStatus: 'lunas' | 'belum_bayar' | 'refund';
   status: OrderStatus;
   createdAt: string;
+  createdAtIso?: string;
   timeElapsed?: string;
   cashierName?: string;
   baristaName?: string;
@@ -106,6 +182,9 @@ export interface Order {
   voidReason?: string;
   voidTimestamp?: string;
   voidAuthorizedBy?: string;
+  refundAmount?: number;
+  refundReason?: string;
+  refundTimestamp?: string;
   priority?: boolean;
 }
 
@@ -125,6 +204,7 @@ export interface TableItem {
 export interface TableReservation {
   id: string;
   reservationNumber: string;
+  customerId?: string;
   guestName: string;
   guestPhone: string;
   guestEmail: string;
@@ -147,6 +227,7 @@ export interface AuditTrailItem {
 
 export interface VoidAuditLog {
   id: string;
+  type?: 'void' | 'refund';
   voidNumber: string;
   originalOrderNumber: string;
   orderTotal: number;
@@ -160,8 +241,103 @@ export interface VoidAuditLog {
   authorizerName: string;
   authorizerPin: string;
   voidTimestamp: string;
-  investigationStatus: 'tervalidasi' | 'perlu_review';
+  investigationStatus: 'tervalidasi' | 'perlu_review' | 'ditolak';
   auditTrail: AuditTrailItem[];
+}
+
+export interface SystemAuditLog {
+  id: string;
+  timestamp: string;
+  actorId: string;
+  actorName: string;
+  actorRole: UserRole | 'system';
+  action: string;
+  module: string;
+  target: string;
+  details: string;
+  severity: 'info' | 'warning' | 'critical';
+}
+
+export interface InventoryItem {
+  id: string;
+  sku: string;
+  name: string;
+  category: 'Biji Kopi' | 'Susu & Dairy' | 'Sirup & Pembuat Rasa' | 'Teh & Matcha' | 'Pastry & Bakery' | 'Kemasan';
+  currentStock: number;
+  unit: string;
+  minThreshold: number;
+  maxCapacity: number;
+  costPerUnit: number;
+  supplierId: string;
+  supplierName: string;
+  lastRestocked: string;
+}
+
+export interface StockMovement {
+  id: string;
+  inventoryItemId: string;
+  itemName: string;
+  type: 'restock' | 'adjustment' | 'usage' | 'waste';
+  delta: number;
+  unit: string;
+  reason: string;
+  actorName: string;
+  timestamp: string;
+}
+
+export interface Supplier {
+  id: string;
+  code: string;
+  name: string;
+  contactPerson: string;
+  phone: string;
+  email: string;
+  address: string;
+  category: string;
+  leadTimeDays: number;
+  active: boolean;
+  lastOrderDate?: string;
+}
+
+export interface ExpenseItem {
+  id: string;
+  date: string;
+  category: 'Bahan Baku' | 'Gaji Staf' | 'Utilitas' | 'Sewa & Pemeliharaan' | 'Pemasaran' | 'Operasional Lain';
+  description: string;
+  amount: number;
+  paymentMethod: string;
+  recordedBy: string;
+  status: 'disetujui' | 'menunggu';
+}
+
+export interface AttendanceRecord {
+  id: string;
+  staffId: string;
+  staffName: string;
+  role: StaffRole;
+  date: string;
+  shift: 'Pagi' | 'Siang' | 'Penuh';
+  scheduledTime: string;
+  checkInTime?: string;
+  checkOutTime?: string;
+  status: 'hadir' | 'terlambat' | 'izin' | 'belum_hadir';
+  notes?: string;
+}
+
+export interface CashierShift {
+  id: string;
+  cashierId: string;
+  cashierName: string;
+  shiftName: string;
+  openedAt: string;
+  closedAt?: string;
+  openingCash: number;
+  cashSales: number;
+  expectedCash: number;
+  actualClosingCash?: number;
+  discrepancy?: number;
+  status: 'open' | 'closed';
+  notes?: string;
 }
 
 export interface OperatingHour {

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useCafe } from '../../context/CafeContext';
+import { useAuth } from '../../context/AuthContext';
 import { StaffRole } from '../../types';
 
 interface AddStaffModalProps {
@@ -8,6 +9,7 @@ interface AddStaffModalProps {
 
 export const AddStaffModal: React.FC<AddStaffModalProps> = ({ onClose }) => {
   const { addStaff, addToast } = useCafe();
+  const { currentUser } = useAuth();
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -117,11 +119,13 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({ onClose }) => {
                 onChange={(e) => setRole(e.target.value as StaffRole)}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low font-body-sm text-on-surface border border-outline-variant/30 focus:outline-none"
               >
-                <option value="kasir">Kasir POS</option>
+                <option value="cashier">Kasir POS</option>
                 <option value="barista">Barista (Kitchen Display)</option>
-                <option value="manajer">Manajer Kafe (Supervisor)</option>
+                <option value="manager">General Manager (Supervisor)</option>
                 <option value="waiter">Waiter (Floor Service)</option>
-                <option value="owner">Pemilik Usaha (Owner)</option>
+                {currentUser?.role === 'owner' && (
+                  <option value="owner">Pemilik Usaha (Owner)</option>
+                )}
               </select>
             </div>
             <div>

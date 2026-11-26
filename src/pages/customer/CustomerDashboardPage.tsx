@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Heart, Sparkles, Tag, Coffee, ArrowRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCafe } from '../../context/CafeContext';
 import { Order, OrderStatus } from '../../types';
 
 export const CustomerDashboardPage: React.FC = () => {
-  const { currentUser, logout } = useAuth();
-  const { orders, reservations, addToCart, menuItems, settings } = useCafe();
+  const { currentUser, logout, toggleFavoriteItem } = useAuth();
+  const { orders, reservations, addToCart, menuItems, settings, addToast } = useCafe();
+  const navigate = useNavigate();
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
 
   const formatPrice = (amount: number) =>
     new Intl.NumberFormat('id-ID', {
@@ -14,27 +17,40 @@ export const CustomerDashboardPage: React.FC = () => {
       currency: settings.currency || 'IDR',
       minimumFractionDigits: 0,
     }).format(amount);
-  const navigate = useNavigate();
 
-  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  // STRICT customer isolation: only show orders belonging to this authenticated customer
+  const customerOrders = orders.filter((o) => {
+    if (!currentUser) return false;
+    if (o.customerId) return o.customerId === currentUser.id;
+    return (
+      o.customerName.toLowerCase() === currentUser.name.toLowerCase() ||
+      (currentUser.phone && o.customerPhone === currentUser.phone)
+    );
+  });
 
-  // Filter orders for this customer (or match by name/phone or fallback to sample active orders)
-  const customerOrders = orders.filter(
-    (o) =>
-      o.customerName.toLowerCase().includes(currentUser?.name.toLowerCase() || 'sarah') ||
-      o.customerPhone === currentUser?.phone ||
-      o.status !== 'void'
+  const activeOrders = customerOrders.filter(
+    (o) => o.status === 'menunggu' || o.status === 'proses' || o.status === 'siap'
   );
-
-  const activeOrders = customerOrders.filter((o) => o.status === 'menunggu' || o.status === 'proses' || o.status === 'siap');
   const pastOrders = customerOrders.filter((o) => o.status === 'selesai' || o.status === 'void');
 
-  // Customer reservations
-  const customerReservations = reservations.filter(
-    (r) =>
-      r.guestName.toLowerCase().includes(currentUser?.name.toLowerCase() || 'sarah') ||
-      r.guestPhone === currentUser?.phone
-  );
+  const customerReservations = reservations.filter((r) => {
+    if (!currentUser) return false;
+    if (r.customerId) return r.customerId === currentUser.id;
+    return (
+      r.guestEmail.toLowerCase() === currentUser.email.toLowerCase() ||
+      r.guestName.toLowerCase() === currentUser.name.toLowerCase()
+    );
+  });
+
+  const favoriteIds = currentUser?.favoriteItems || [];
+  const favoriteProducts = menuItems.filter((m) => favoriteIds.includes(m.id));
+  const bestSellerProducts = [...menuItems]
+    .filter((m) => m.available)
+    .sort((a, b) => (b.salesCount || 0) - (a.salesCount || 0))
+    .slice(0, 4);
+  const recommendedProducts = menuItems
+    .filter((m) => m.available && (m.badge === 'Signature' || m.badge === 'Baru'))
+    .slice(0, 4);
 
   const getStatusBadge = (status: OrderStatus) => {
     switch (status) {
@@ -64,46 +80,50 @@ export const CustomerDashboardPage: React.FC = () => {
       const original = menuItems.find((m) => m.id === item.menuItemId);
       if (original) {
         addToCart({
-            menuItemId: original.id,
-            name: original.name,
-            price: item.price,
-            basePrice: item.basePrice,
-            quantity: item.quantity,
-            temperature: item.temperature,
-            sweetness: item.sweetness,
-            milk: item.milk,
-            extraShot: item.extraShot,
-            notes: item.notes,
-            image: original.image,
-          });
+          menuItemId: original.id,
+          name: original.name,
+          price: item.price,
+          basePrice: item.basePrice,
+          quantity: item.quantity,
+          temperature: item.temperature,
+          sweetness: item.sweetness,
+          milk: item.milk,
+          extraShot: item.extraShot,
+          notes: item.notes,
+          image: original.image,
+        });
       }
     });
     navigate('/checkout');
   };
 
+  const handleToggleFav = (id: string, name: string) => {
+    const added = toggleFavoriteItem(id);
+    addToast({
+      type: 'info',
+      title: added ? 'Ditambahkan ke Favorit' : 'Dihapus dari Favorit',
+      message: `${name} ${added ? 'tersimpan di daftar favorit Anda.' : 'dihapus dari daftar favorit.'}`,
+    });
+  };
+
   return (
     <div className="min-h-screen bg-surface pb-24">
-      {/* Top Banner / Customer Profile Card */}
+      {/* Welcome & Loyalty Header */}
       <div className="bg-surface-container-low border-b border-outline-variant/30 pt-8 pb-10 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-center gap-4">
-            <div className="relative">
-              <img
-                src={
-                  currentUser?.avatarUrl ||
-                  'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80'
-                }
-                alt={currentUser?.name}
-                className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-secondary/40 shadow-sm"
-              />
-              <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-surface flex items-center justify-center text-[10px] text-white">
-                <span className="material-symbols-outlined text-[12px]">eco</span>
-              </span>
-            </div>
+            <img
+              src={
+                currentUser?.avatarUrl ||
+                'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80'
+              }
+              alt={currentUser?.name}
+              className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-secondary/40 shadow-sm"
+            />
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="font-headline-sm text-2xl font-bold text-on-surface">
-                  {currentUser?.name || 'Sarah Amelia'}
+                  Selamat Datang, {currentUser?.name}!
                 </h1>
                 <span className="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-xs font-semibold">
                   Member Botani
@@ -112,13 +132,16 @@ export const CustomerDashboardPage: React.FC = () => {
               <p className="font-body-md text-xs sm:text-sm text-on-surface-variant mt-1">
                 {currentUser?.email} • {currentUser?.phone}
               </p>
-              <div className="flex items-center gap-2 mt-2">
-                <Link
-                  to="/customer/profile"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
-                >
-                  <span className="material-symbols-outlined text-[16px]">manage_accounts</span>
-                  <span>Kelola Profil</span>
+              {currentUser?.address && (
+                <p className="text-xs text-outline mt-0.5">{currentUser.address}</p>
+              )}
+              <div className="flex items-center gap-3 mt-2 text-xs">
+                <Link to="/customer/orders" className="font-semibold text-primary hover:underline">
+                  Pesanan Saya ({customerOrders.length})
+                </Link>
+                <span className="text-outline-variant">•</span>
+                <Link to="/customer/profile" className="font-semibold text-primary hover:underline">
+                  Kelola Profil &amp; Alamat
                 </Link>
                 <span className="text-outline-variant">•</span>
                 <button
@@ -126,10 +149,9 @@ export const CustomerDashboardPage: React.FC = () => {
                     logout();
                     navigate('/login');
                   }}
-                  className="text-xs font-semibold text-error hover:underline inline-flex items-center gap-1"
+                  className="font-semibold text-error hover:underline"
                 >
-                  <span className="material-symbols-outlined text-[16px]">logout</span>
-                  <span>Keluar</span>
+                  Keluar
                 </button>
               </div>
             </div>
@@ -143,125 +165,96 @@ export const CustomerDashboardPage: React.FC = () => {
                 <span className="font-headline-sm text-sm font-bold text-primary">Kartu Poin Botani</span>
               </div>
               <span className="font-mono text-sm font-bold text-secondary">
-                {currentUser?.loyaltyPoints || 240} Poin
+                {currentUser?.loyaltyPoints || 0} Poin
               </span>
             </div>
             <div className="grid grid-cols-5 gap-2 my-2">
               {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((stamp) => {
-                const isEarned = stamp <= 7;
+                const isEarned = stamp <= (currentUser?.loyaltyStamps || 7);
                 return (
                   <div
                     key={stamp}
-                    className={`h-9 rounded-xl flex items-center justify-center border text-xs font-bold transition-all ${
+                    className={`h-9 rounded-xl flex items-center justify-center border text-xs font-bold ${
                       isEarned
                         ? 'bg-secondary/20 border-secondary text-secondary'
                         : 'bg-surface-container-low border-dashed border-outline-variant text-on-surface-variant/40'
                     }`}
-                    title={isEarned ? `Stamp #${stamp} didapatkan` : `Stamp #${stamp} belum`}
                   >
-                    {isEarned ? (
-                      <span className="material-symbols-outlined text-[18px]">local_florist</span>
-                    ) : (
-                      <span>{stamp}</span>
-                    )}
+                    {isEarned ? <span className="material-symbols-outlined text-[18px]">local_florist</span> : stamp}
                   </div>
                 );
               })}
             </div>
-            <p className="text-[11px] text-on-surface-variant mt-2">
-              Kumpulkan 3 cap lagi untuk mengklaim <span className="font-semibold text-on-surface">Gratis 1 Signature Artisan Coffee</span>!
+            <p className="text-[11px] text-on-surface-variant mt-1">
+              Kumpulkan 10 cap untuk mengklaim <strong className="text-primary">Gratis 1 Signature Artisan Coffee</strong>!
             </p>
           </div>
         </div>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 space-y-10">
-        {/* Quick Nav Action Shortcuts */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <Link
-            to="/menu"
-            className="p-4 bg-surface-container-lowest border border-outline-variant/30 rounded-2xl hover:border-primary/40 hover:shadow-md transition-all flex items-center gap-3 group"
-          >
-            <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center group-hover:scale-110 transition-transform">
-              <span className="material-symbols-outlined text-[24px]">coffee</span>
+        {/* Promo & Quick Shortcuts */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div className="lg:col-span-2 bg-gradient-to-r from-primary to-primary-container text-on-primary rounded-2xl p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1.5">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-primary-fixed text-[11px] font-bold uppercase">
+                <Tag className="w-3.5 h-3.5" /> Promo Member Spesial
+              </span>
+              <h2 className="font-headline-sm text-xl font-bold">Diskon 20% Seduhan Pilihan!</h2>
+              <p className="text-xs text-primary-fixed/90">
+                Gunakan kode promo <strong className="font-mono bg-white/20 px-2 py-0.5 rounded">BLOOM20</strong> saat checkout di halaman Keranjang.
+              </p>
             </div>
-            <div>
-              <p className="text-xs text-on-surface-variant">Beli Kopi</p>
-              <p className="text-sm font-bold text-on-surface">Menu Digital</p>
-            </div>
-          </Link>
+            <Link
+              to="/menu"
+              className="px-5 py-2.5 rounded-xl bg-white text-primary font-bold text-xs hover:bg-primary-fixed transition-all shrink-0 inline-flex items-center gap-1.5"
+            >
+              <span>Pesan Sekarang</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
 
-          <Link
-            to="/reservasi"
-            className="p-4 bg-surface-container-lowest border border-outline-variant/30 rounded-2xl hover:border-secondary/40 hover:shadow-md transition-all flex items-center gap-3 group"
-          >
-            <div className="w-12 h-12 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center group-hover:scale-110 transition-transform">
-              <span className="material-symbols-outlined text-[24px]">table_restaurant</span>
-            </div>
-            <div>
-              <p className="text-xs text-on-surface-variant">Tempat Duduk</p>
-              <p className="text-sm font-bold text-on-surface">Reservasi Meja</p>
-            </div>
-          </Link>
-
-          <Link
-            to="/checkout"
-            className="p-4 bg-surface-container-lowest border border-outline-variant/30 rounded-2xl hover:border-primary/40 hover:shadow-md transition-all flex items-center gap-3 group"
-          >
-            <div className="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-700 flex items-center justify-center group-hover:scale-110 transition-transform">
-              <span className="material-symbols-outlined text-[24px]">shopping_cart</span>
-            </div>
-            <div>
-              <p className="text-xs text-on-surface-variant">Pesanan Kamu</p>
-              <p className="text-sm font-bold text-on-surface">Keranjang</p>
-            </div>
-          </Link>
-
-          <Link
-            to="/customer/profile"
-            className="p-4 bg-surface-container-lowest border border-outline-variant/30 rounded-2xl hover:border-outline-variant/60 hover:shadow-md transition-all flex items-center gap-3 group"
-          >
-            <div className="w-12 h-12 rounded-xl bg-surface-container-high text-on-surface-variant flex items-center justify-center group-hover:scale-110 transition-transform">
-              <span className="material-symbols-outlined text-[24px]">person</span>
-            </div>
-            <div>
-              <p className="text-xs text-on-surface-variant">Akun Kamu</p>
-              <p className="text-sm font-bold text-on-surface">Pengaturan Profil</p>
-            </div>
-          </Link>
+          <div className="grid grid-cols-2 gap-3">
+            <Link
+              to="/reservasi"
+              className="p-4 bg-surface-container-lowest border border-outline-variant/40 rounded-2xl hover:border-secondary transition-all flex flex-col justify-center gap-1"
+            >
+              <span className="material-symbols-outlined text-secondary text-2xl">table_restaurant</span>
+              <span className="text-xs font-bold text-primary">Reservasi Meja</span>
+              <span className="text-[11px] text-on-surface-variant">{customerReservations.length} jadwal Anda</span>
+            </Link>
+            <Link
+              to="/checkout"
+              className="p-4 bg-surface-container-lowest border border-outline-variant/40 rounded-2xl hover:border-primary transition-all flex flex-col justify-center gap-1"
+            >
+              <span className="material-symbols-outlined text-primary text-2xl">shopping_bag</span>
+              <span className="text-xs font-bold text-primary">Keranjang</span>
+              <span className="text-[11px] text-on-surface-variant">Checkout cepat</span>
+            </Link>
+          </div>
         </div>
 
-        {/* Section 1: Live Active Orders Tracking */}
+        {/* Active Orders Tracking */}
         <section>
           <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
+            <h2 className="font-headline-sm text-xl font-bold text-on-surface flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-              <h2 className="font-headline-sm text-xl font-bold text-on-surface">
-                Lacak Pesanan Berjalan ({activeOrders.length})
-              </h2>
-            </div>
-            {activeOrders.length > 0 && (
-              <span className="text-xs text-on-surface-variant font-medium">
-                Pembaruan langsung dari Barista
-              </span>
-            )}
+              Pesanan Aktif Saya ({activeOrders.length})
+            </h2>
+            <Link to="/customer/orders" className="text-xs font-bold text-primary hover:underline">
+              Lihat Semua Pesanan →
+            </Link>
           </div>
 
           {activeOrders.length === 0 ? (
             <div className="bg-surface-container-lowest border border-dashed border-outline-variant rounded-2xl p-8 text-center">
-              <span className="material-symbols-outlined text-outline-variant text-[48px] mb-2 inline-block">
-                local_cafe
-              </span>
-              <p className="text-sm font-semibold text-on-surface">Belum ada pesanan aktif</p>
+              <Coffee className="w-10 h-10 text-outline mx-auto mb-2" />
+              <p className="text-sm font-semibold text-on-surface">Belum ada pesanan aktif saat ini</p>
               <p className="text-xs text-on-surface-variant mt-1 mb-4">
-                Nikmati racikan kopi artisan dan pastry hangat hari ini.
+                Jelajahi menu rekomendasi kami dan nikmati racikan artisan hari ini.
               </p>
-              <Link
-                to="/menu"
-                className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary text-on-primary rounded-xl text-xs font-semibold hover:bg-primary-container transition-all"
-              >
-                <span>Buka Menu Digital</span>
-                <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+              <Link to="/menu" className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary text-on-primary rounded-xl text-xs font-bold">
+                Buka Menu Digital
               </Link>
             </div>
           ) : (
@@ -269,104 +262,37 @@ export const CustomerDashboardPage: React.FC = () => {
               {activeOrders.map((order) => {
                 const badge = getStatusBadge(order.status);
                 const stepIdx = getStepActiveIndex(order.status);
-
                 return (
-                  <div
-                    key={order.id}
-                    className="bg-surface-container-lowest border border-outline-variant/40 rounded-2xl p-6 shadow-sm space-y-5"
-                  >
+                  <div key={order.id} className="bg-surface-container-lowest border border-outline-variant/40 rounded-2xl p-5 shadow-sm space-y-4">
                     <div className="flex items-start justify-between">
                       <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-base font-bold text-primary">
-                            {order.orderNumber}
-                          </span>
-                          <span className="text-xs px-2.5 py-0.5 rounded-full font-semibold border capitalize bg-secondary-container/40 text-on-secondary-container">
-                            {order.serviceType === 'dine-in' ? `Meja #${order.tableNumber || '-'}` : 'Takeaway'}
-                          </span>
-                        </div>
-                        <p className="text-xs text-on-surface-variant mt-1">
-                          Waktu Pesan: {order.createdAt} ({order.timeElapsed || 'Baru saja'})
+                        <span className="font-mono text-base font-bold text-primary">{order.orderNumber}</span>
+                        <p className="text-xs text-on-surface-variant mt-0.5">
+                          {order.createdAt} • {order.serviceType === 'dine-in' ? order.tableNumber || 'Dine-in' : 'Takeaway'}
                         </p>
                       </div>
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${badge.color}`}
-                      >
-                        <span className="material-symbols-outlined text-[16px]">{badge.icon}</span>
-                        <span>{badge.label}</span>
+                      <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border ${badge.color}`}>
+                        <span className="material-symbols-outlined text-[14px]">{badge.icon}</span>
+                        {badge.label}
                       </span>
                     </div>
 
-                    {/* Progress Step Bar */}
-                    <div className="py-2">
-                      <div className="grid grid-cols-4 relative">
-                        <div className="absolute top-3.5 left-6 right-6 h-1 bg-surface-container -z-0">
-                          <div
-                            className="h-full bg-secondary transition-all duration-500"
-                            style={{ width: `${(stepIdx / 3) * 100}%` }}
-                          />
-                        </div>
-
-                        {[
-                          { title: 'Diterima', icon: 'receipt_long' },
-                          { title: 'Diseduh', icon: 'coffee_maker' },
-                          { title: 'Siap', icon: 'check_circle' },
-                          { title: 'Selesai', icon: 'thumb_up' },
-                        ].map((step, idx) => {
-                          const isDone = idx <= stepIdx;
-                          return (
-                            <div key={step.title} className="flex flex-col items-center relative z-10">
-                              <div
-                                className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
-                                  isDone
-                                    ? 'bg-secondary text-on-secondary shadow-sm'
-                                    : 'bg-surface-container border border-outline-variant text-on-surface-variant/40'
-                                }`}
-                              >
-                                <span className="material-symbols-outlined text-[16px]">{step.icon}</span>
-                              </div>
-                              <span
-                                className={`text-[11px] font-semibold mt-1.5 ${
-                                  isDone ? 'text-primary' : 'text-on-surface-variant/60'
-                                }`}
-                              >
-                                {step.title}
-                              </span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    {/* Items List */}
-                    <div className="border-t border-outline-variant/30 pt-3 space-y-2">
-                      {order.items.map((it, idx) => (
-                        <div key={idx} className="flex items-center justify-between text-xs">
-                          <div className="flex items-center gap-2">
-                            <span className="w-5 h-5 rounded-md bg-secondary-container/40 text-on-secondary-container font-mono font-bold flex items-center justify-center text-[10px]">
-                              {it.quantity}x
-                            </span>
-                            <span className="font-semibold text-on-surface">{it.name}</span>
-                            {it.temperature && (
-                              <span className="text-[10px] text-on-surface-variant">
-                                ({it.temperature})
-                              </span>
-                            )}
-                          </div>
-                          <span className="font-mono text-on-surface-variant">
-                            {formatPrice(it.price * it.quantity)}
-                          </span>
+                    <div className="grid grid-cols-4 gap-2 text-center text-[11px]">
+                      {['Diterima', 'Diseduh', 'Siap', 'Selesai'].map((st, idx) => (
+                        <div
+                          key={st}
+                          className={`py-1.5 rounded-lg font-bold ${
+                            idx <= stepIdx ? 'bg-secondary text-on-secondary' : 'bg-surface-container text-outline'
+                          }`}
+                        >
+                          {st}
                         </div>
                       ))}
                     </div>
 
-                    <div className="border-t border-outline-variant/30 pt-3 flex items-center justify-between">
-                      <span className="text-xs font-medium text-on-surface-variant">
-                        Total Pembayaran ({order.paymentMethod.toUpperCase()})
-                      </span>
-                      <span className="font-headline-sm text-base font-bold text-primary">
-                        {formatPrice(order.total)}
-                      </span>
+                    <div className="border-t border-outline-variant/30 pt-3 flex items-center justify-between text-xs">
+                      <span>{order.items.map((i) => `${i.quantity}x ${i.name}`).join(', ')}</span>
+                      <span className="font-mono font-bold text-primary">{formatPrice(order.total)}</span>
                     </div>
                   </div>
                 );
@@ -375,205 +301,214 @@ export const CustomerDashboardPage: React.FC = () => {
           )}
         </section>
 
-        {/* Section 2: Active Reservations */}
+        {/* Menu Rekomendasi & Best Seller */}
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Menu Rekomendasi */}
+          <div className="bg-surface-container-lowest border border-outline-variant/40 rounded-2xl p-5 shadow-sm space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="font-headline-sm text-base font-bold text-primary flex items-center gap-1.5">
+                <Sparkles className="w-4 h-4 text-secondary" />
+                Menu Rekomendasi Untuk Anda
+              </h3>
+              <Link to="/menu" className="text-xs font-semibold text-secondary hover:underline">
+                Semua Menu →
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {recommendedProducts.map((item) => {
+                const isFav = favoriteIds.includes(item.id);
+                return (
+                  <div key={item.id} className="p-3 rounded-xl bg-surface-container-low flex items-center gap-3">
+                    <img src={item.image} alt={item.name} className="w-14 h-14 rounded-xl object-cover shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <Link to={`/menu/${item.id}`} className="text-xs font-bold text-primary hover:underline truncate block">
+                        {item.name}
+                      </Link>
+                      <p className="text-[11px] font-mono font-semibold text-secondary">{formatPrice(item.price)}</p>
+                      <div className="flex items-center gap-2 mt-1.5">
+                        <button
+                          onClick={() =>
+                            addToCart({
+                              menuItemId: item.id,
+                              name: item.name,
+                              price: item.price,
+                              basePrice: item.price,
+                              quantity: 1,
+                              image: item.image,
+                            })
+                          }
+                          className="px-2.5 py-1 rounded-lg bg-primary text-on-primary text-[10px] font-bold"
+                        >
+                          + Keranjang
+                        </button>
+                        <button
+                          onClick={() => handleToggleFav(item.id, item.name)}
+                          className={`p-1 rounded-lg ${isFav ? 'text-rose-600' : 'text-outline hover:text-rose-600'}`}
+                          title="Favorit"
+                        >
+                          <Heart className={`w-4 h-4 ${isFav ? 'fill-current' : ''}`} />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Best Seller & Favorite Products */}
+          <div className="bg-surface-container-lowest border border-outline-variant/40 rounded-2xl p-5 shadow-sm space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="font-headline-sm text-base font-bold text-primary">
+                Best Seller &amp; Produk Favorit Anda ({favoriteProducts.length})
+              </h3>
+            </div>
+            <div className="space-y-2.5">
+              {(favoriteProducts.length > 0 ? favoriteProducts : bestSellerProducts).slice(0, 4).map((item) => {
+                const isFav = favoriteIds.includes(item.id);
+                return (
+                  <div key={item.id} className="p-2.5 rounded-xl bg-surface-container-low flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <img src={item.image} alt={item.name} className="w-11 h-11 rounded-xl object-cover shrink-0" />
+                      <div className="min-w-0">
+                        <Link to={`/menu/${item.id}`} className="text-xs font-bold text-primary hover:underline truncate block">
+                          {item.name}
+                        </Link>
+                        <p className="text-[11px] text-on-surface-variant">{item.salesCount || 0}x dipesan</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="font-mono text-xs font-bold text-primary">{formatPrice(item.price)}</span>
+                      <button
+                        onClick={() => handleToggleFav(item.id, item.name)}
+                        className={`p-1.5 rounded-lg ${isFav ? 'text-rose-600 bg-rose-50' : 'text-outline'}`}
+                      >
+                        <Heart className={`w-4 h-4 ${isFav ? 'fill-current' : ''}`} />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Reservations */}
         {customerReservations.length > 0 && (
           <section>
-            <h2 className="font-headline-sm text-xl font-bold text-on-surface mb-4">
-              Jadwal Reservasi Meja Anda
+            <h2 className="font-headline-sm text-xl font-bold text-on-surface mb-3">
+              Reservasi Meja Anda ({customerReservations.length})
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {customerReservations.map((res) => (
-                <div
-                  key={res.id}
-                  className="bg-surface-container-lowest border border-outline-variant/40 rounded-2xl p-5 shadow-sm flex items-start justify-between"
-                >
-                  <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
-                      <span className="material-symbols-outlined text-[24px]">event_seat</span>
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono font-bold text-sm text-primary">
-                          {res.reservationNumber}
-                        </span>
-                        <span
-                          className={`text-[11px] px-2.5 py-0.5 rounded-full font-semibold capitalize ${
-                            res.status === 'dikonfirmasi'
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : 'bg-amber-100 text-amber-800'
-                          }`}
-                        >
-                          {res.status}
-                        </span>
-                      </div>
-                      <p className="text-xs font-semibold text-on-surface mt-1">
-                        {res.date} • {res.timeSlot} WIB ({res.guestCount} Orang)
-                      </p>
-                      <p className="text-xs text-on-surface-variant mt-0.5">
-                        Area: {res.zone === 'indoor' ? 'Indoor Botanical' : res.zone === 'outdoor' ? 'Outdoor Garden' : 'Mezzanine View'} • Meja: {res.tableNumber || 'Ditentukan Kasir'}
-                      </p>
-                    </div>
+                <div key={res.id} className="bg-surface-container-lowest border border-outline-variant/40 rounded-2xl p-4 flex items-center justify-between">
+                  <div>
+                    <span className="font-mono font-bold text-sm text-primary">{res.reservationNumber}</span>
+                    <p className="text-xs font-semibold text-on-surface mt-0.5">
+                      {res.date} • {res.timeSlot} ({res.guestCount} Orang)
+                    </p>
+                    <p className="text-xs text-on-surface-variant">{res.zoneLabel}</p>
                   </div>
+                  <span className="px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container text-[11px] font-bold capitalize">
+                    {res.status}
+                  </span>
                 </div>
               ))}
             </div>
           </section>
         )}
 
-        {/* Section 3: Order History */}
+        {/* Order History (Own Orders Only) */}
         <section>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-headline-sm text-xl font-bold text-on-surface">
-              Riwayat Transaksi Terakhir
-            </h2>
-          </div>
-
+          <h2 className="font-headline-sm text-xl font-bold text-on-surface mb-3">
+            Riwayat Pesanan Saya ({pastOrders.length})
+          </h2>
           <div className="bg-surface-container-lowest border border-outline-variant/30 rounded-2xl overflow-hidden shadow-sm">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-surface-container-low text-on-surface-variant uppercase tracking-wider text-[11px] border-b border-outline-variant/30">
-                  <tr>
-                    <th className="px-5 py-3.5 font-semibold">No. Pesanan</th>
-                    <th className="px-5 py-3.5 font-semibold">Tanggal &amp; Waktu</th>
-                    <th className="px-5 py-3.5 font-semibold">Menu Item</th>
-                    <th className="px-5 py-3.5 font-semibold">Metode Bayar</th>
-                    <th className="px-5 py-3.5 font-semibold">Status</th>
-                    <th className="px-5 py-3.5 font-semibold text-right">Total</th>
-                    <th className="px-5 py-3.5 font-semibold text-center">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-outline-variant/20">
-                  {pastOrders.map((order) => {
-                    const badge = getStatusBadge(order.status);
-                    return (
-                      <tr key={order.id} className="hover:bg-surface-container-low/50 transition-colors">
-                        <td className="px-5 py-4 font-mono font-bold text-primary">
-                          {order.orderNumber}
-                        </td>
-                        <td className="px-5 py-4 text-on-surface-variant">
-                          {order.createdAt}
-                        </td>
-                        <td className="px-5 py-4">
-                          <p className="font-medium text-on-surface">
-                            {order.items[0]?.name}
-                            {order.items.length > 1 && ` +${order.items.length - 1} item lain`}
-                          </p>
-                        </td>
-                        <td className="px-5 py-4 uppercase font-semibold text-on-surface-variant">
-                          {order.paymentMethod}
-                        </td>
-                        <td className="px-5 py-4">
-                          <span
-                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badge.color}`}
-                          >
-                            <span className="material-symbols-outlined text-[14px]">{badge.icon}</span>
-                            <span>{badge.label}</span>
-                          </span>
-                        </td>
-                        <td className="px-5 py-4 font-mono font-bold text-right text-on-surface">
-                          {formatPrice(order.total)}
-                        </td>
-                        <td className="px-5 py-4 text-center">
+            {pastOrders.length === 0 ? (
+              <p className="p-8 text-center text-xs text-on-surface-variant">Belum ada riwayat pesanan selesai.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-surface-container-low text-on-surface-variant uppercase text-[11px] border-b border-outline-variant/30">
+                    <tr>
+                      <th className="px-5 py-3">No. Pesanan</th>
+                      <th className="px-5 py-3">Waktu</th>
+                      <th className="px-5 py-3">Item</th>
+                      <th className="px-5 py-3 text-right">Total</th>
+                      <th className="px-5 py-3 text-center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-outline-variant/20">
+                    {pastOrders.map((order) => (
+                      <tr key={order.id} className="hover:bg-surface-container-low/50">
+                        <td className="px-5 py-3.5 font-mono font-bold text-primary">{order.orderNumber}</td>
+                        <td className="px-5 py-3.5 text-on-surface-variant">{order.createdAt}</td>
+                        <td className="px-5 py-3.5">{order.items.map((i) => `${i.quantity}x ${i.name}`).join(', ')}</td>
+                        <td className="px-5 py-3.5 font-mono font-bold text-right">{formatPrice(order.total)}</td>
+                        <td className="px-5 py-3.5 text-center">
                           <div className="flex items-center justify-center gap-2">
                             <button
                               onClick={() => setSelectedOrder(order)}
-                              className="px-2.5 py-1 text-xs font-semibold text-primary hover:bg-primary/10 rounded-lg transition-colors"
-                              title="Lihat Detail Struk"
+                              className="px-2.5 py-1 rounded-lg bg-surface-container text-primary font-semibold"
                             >
                               Detail
                             </button>
                             <button
                               onClick={() => handleReorder(order)}
-                              className="px-2.5 py-1 text-xs font-semibold bg-secondary-container text-on-secondary-container hover:bg-secondary/20 rounded-lg transition-colors"
-                              title="Pesan item yang sama lagi"
+                              className="px-2.5 py-1 rounded-lg bg-secondary-container text-on-secondary-container font-semibold"
                             >
                               Pesan Lagi
                             </button>
                           </div>
                         </td>
                       </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         </section>
       </div>
 
-      {/* Order Detail Modal */}
+      {/* Receipt Modal */}
       {selectedOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
           <div className="bg-surface-container-lowest rounded-2xl max-w-md w-full p-6 shadow-xl border border-outline-variant space-y-4">
             <div className="flex items-center justify-between border-b border-outline-variant/30 pb-3">
               <div>
-                <h3 className="font-headline-sm text-lg font-bold text-primary">
-                  Detail Struk Pesanan
-                </h3>
-                <p className="text-xs font-mono text-on-surface-variant">
-                  {selectedOrder.orderNumber}
-                </p>
+                <h3 className="font-headline-sm text-lg font-bold text-primary">Detail Struk</h3>
+                <p className="text-xs font-mono text-on-surface-variant">{selectedOrder.orderNumber}</p>
               </div>
-              <button
-                onClick={() => setSelectedOrder(null)}
-                className="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant"
-              >
+              <button onClick={() => setSelectedOrder(null)} className="p-1 rounded-full hover:bg-surface-container">
                 <span className="material-symbols-outlined text-[20px]">close</span>
               </button>
             </div>
-
-            <div className="space-y-3 max-h-60 overflow-y-auto pr-1 text-xs">
+            <div className="space-y-2 text-xs">
               {selectedOrder.items.map((it, idx) => (
-                <div key={idx} className="flex justify-between items-start">
-                  <div>
-                    <p className="font-semibold text-on-surface">
-                      {it.quantity}x {it.name}
-                    </p>
-                    {it.notes && <p className="text-[10px] text-on-surface-variant">Catatan: {it.notes}</p>}
-                  </div>
+                <div key={idx} className="flex justify-between">
+                  <span>{it.quantity}x {it.name}</span>
                   <span className="font-mono">{formatPrice(it.price * it.quantity)}</span>
                 </div>
               ))}
             </div>
-
-            <div className="border-t border-outline-variant/30 pt-3 space-y-1.5 text-xs text-on-surface-variant">
-              <div className="flex justify-between">
-                <span>Subtotal</span>
-                <span className="font-mono">{formatPrice(selectedOrder.subtotal)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Pajak (10%)</span>
-                <span className="font-mono">{formatPrice(selectedOrder.tax)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Service (5%)</span>
-                <span className="font-mono">{formatPrice(selectedOrder.serviceCharge)}</span>
-              </div>
-              {selectedOrder.discount > 0 && (
-                <div className="flex justify-between text-secondary font-semibold">
-                  <span>Diskon Promo</span>
-                  <span className="font-mono">-{formatPrice(selectedOrder.discount)}</span>
-                </div>
-              )}
-              <div className="flex justify-between text-sm font-bold text-primary pt-2 border-t border-outline-variant/20">
-                <span>Total Bayar</span>
-                <span className="font-mono">{formatPrice(selectedOrder.total)}</span>
-              </div>
+            <div className="border-t border-outline-variant/30 pt-3 flex justify-between font-bold text-primary">
+              <span>Total</span>
+              <span className="font-mono">{formatPrice(selectedOrder.total)}</span>
             </div>
-
-            <div className="pt-2 flex gap-2">
+            <div className="flex gap-2">
               <button
                 onClick={() => {
                   handleReorder(selectedOrder);
                   setSelectedOrder(null);
                 }}
-                className="flex-1 py-2.5 bg-primary text-on-primary rounded-xl text-xs font-semibold hover:bg-primary-container transition-all"
+                className="flex-1 py-2.5 bg-primary text-on-primary rounded-xl text-xs font-bold"
               >
-                Pesan Ulang Sekarang
+                Pesan Ulang
               </button>
               <button
                 onClick={() => setSelectedOrder(null)}
-                className="px-4 py-2.5 border border-outline-variant rounded-xl text-xs font-semibold hover:bg-surface-container transition-all"
+                className="px-4 py-2.5 border border-outline-variant rounded-xl text-xs font-semibold"
               >
                 Tutup
               </button>
@@ -584,3 +519,5 @@ export const CustomerDashboardPage: React.FC = () => {
     </div>
   );
 };
+
+export default CustomerDashboardPage;

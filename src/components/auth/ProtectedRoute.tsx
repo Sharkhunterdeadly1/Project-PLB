@@ -1,31 +1,50 @@
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { UserRole } from '../../types';
+import { Permission, UserRole } from '../../types';
 
 interface ProtectedRouteProps {
   allowedRoles?: UserRole[];
+  requiredPermission?: Permission;
   children: React.ReactNode;
 }
 
-export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ allowedRoles, children }) => {
-  const { currentUser, isAuthenticated } = useAuth();
+export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
+  allowedRoles,
+  requiredPermission,
+  children,
+}) => {
+  const { currentUser, isAuthenticated, hasPermission } = useAuth();
   const location = useLocation();
 
   if (!isAuthenticated || !currentUser) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   }
 
   if (allowedRoles && !allowedRoles.includes(currentUser.role)) {
-    // Redirect unauthorized role to their authorized primary dashboard
-    let fallbackPath = '/';
-    if (currentUser.role === 'customer') fallbackPath = '/customer/dashboard';
-    else if (currentUser.role === 'cashier') fallbackPath = '/cashier/pos';
-    else if (currentUser.role === 'barista') fallbackPath = '/barista/orders';
-    else if (currentUser.role === 'manager') fallbackPath = '/manager/dashboard';
-    else if (currentUser.role === 'owner') fallbackPath = '/owner/dashboard';
+    return (
+      <Navigate
+        to="/unauthorized"
+        state={{
+          attemptedPath: location.pathname,
+          requiredRoles: allowedRoles,
+        }}
+        replace
+      />
+    );
+  }
 
-    return <Navigate to={fallbackPath} replace />;
+  if (requiredPermission && !hasPermission(requiredPermission)) {
+    return (
+      <Navigate
+        to="/unauthorized"
+        state={{
+          attemptedPath: location.pathname,
+          missingPermission: requiredPermission,
+        }}
+        replace
+      />
+    );
   }
 
   return <>{children}</>;

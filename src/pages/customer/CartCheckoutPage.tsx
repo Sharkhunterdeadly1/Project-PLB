@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCafe } from '../../context/CafeContext';
+import { useAuth } from '../../context/AuthContext';
 import { PaymentMethod, ServiceType } from '../../types';
 
 export const CartCheckoutPage: React.FC = () => {
@@ -14,13 +15,14 @@ export const CartCheckoutPage: React.FC = () => {
     settings,
     addToast,
   } = useCafe();
+  const { currentUser } = useAuth();
   const navigate = useNavigate();
 
   // Form states
   const [serviceType, setServiceType] = useState<ServiceType>('dine-in');
   const [selectedTable, setSelectedTable] = useState<string>('Meja 04');
-  const [customerName, setCustomerName] = useState<string>('Sarah Amelia');
-  const [customerPhone, setCustomerPhone] = useState<string>('0812-9876-5432');
+  const [customerName, setCustomerName] = useState<string>(currentUser?.name || '');
+  const [customerPhone, setCustomerPhone] = useState<string>(currentUser?.phone || '');
   const [orderNotes, setOrderNotes] = useState<string>('');
   const [voucherCode, setVoucherCode] = useState<string>('');
   const [discountAmount, setDiscountAmount] = useState<number>(0);
@@ -86,6 +88,7 @@ export const CartCheckoutPage: React.FC = () => {
     setIsSubmitting(true);
     setTimeout(() => {
       const newOrder = createOrder({
+        customerId: currentUser?.role === 'customer' ? currentUser.id : undefined,
         customerName,
         customerPhone,
         tableNumber: serviceType === 'dine-in' ? selectedTable : undefined,
@@ -137,11 +140,11 @@ export const CartCheckoutPage: React.FC = () => {
 
         <div className="flex flex-wrap items-center justify-center gap-3 w-full">
           <Link
-            to="/admin/pesanan"
+            to={currentUser?.role === 'customer' ? '/customer/orders' : '/login'}
             className="flex-1 max-w-xs py-3 px-6 rounded-full bg-primary text-on-primary font-label-lg font-bold hover:bg-primary-container transition-all flex items-center justify-center gap-2 shadow-sm"
           >
             <span className="material-symbols-outlined text-[18px]">visibility</span>
-            Pantau di Antrean POS
+            {currentUser?.role === 'customer' ? 'Lacak Pesanan Saya' : 'Masuk untuk Lacak Pesanan'}
           </Link>
           <button
             onClick={() => {

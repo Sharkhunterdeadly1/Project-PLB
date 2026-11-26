@@ -3,7 +3,6 @@ import { Outlet } from 'react-router-dom';
 import { CustomerHeader } from './CustomerHeader';
 import { CustomerBottomNav } from './CustomerBottomNav';
 import { CustomerFooter } from './CustomerFooter';
-import { RoleSwitcher } from '../common/RoleSwitcher';
 import { ToastContainer } from '../common/ToastContainer';
 
 export const CustomerLayout: React.FC = () => {
@@ -19,14 +18,13 @@ export const CustomerLayout: React.FC = () => {
         serviceType={serviceType}
         onToggleServiceType={toggleServiceType}
       />
-      
+
       <main className="flex-1 w-full pt-20 pb-20 md:pb-8 flex flex-col">
         <Outlet context={{ serviceType, setServiceType }} />
       </main>
 
       <CustomerFooter />
       <CustomerBottomNav />
-      <RoleSwitcher />
       <ToastContainer />
     </div>
   );

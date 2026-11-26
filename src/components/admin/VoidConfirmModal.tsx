@@ -4,12 +4,18 @@ import { Order, VoidAuditLog } from '../../types';
 
 interface VoidConfirmModalProps {
   order: Order;
+  mode?: 'void' | 'refund';
   onClose: () => void;
   onSuccess: (voidLog: VoidAuditLog) => void;
 }
 
-export const VoidConfirmModal: React.FC<VoidConfirmModalProps> = ({ order, onClose, onSuccess }) => {
-  const { voidOrder, staffList } = useCafe();
+export const VoidConfirmModal: React.FC<VoidConfirmModalProps> = ({
+  order,
+  mode = 'void',
+  onClose,
+  onSuccess,
+}) => {
+  const { voidOrder, refundOrder, staffList } = useCafe();
 
   const [reasonCategory, setReasonCategory] = useState('Salah Input Modifikasi Susu');
   const [detailedReason, setDetailedReason] = useState('');
@@ -37,7 +43,10 @@ export const VoidConfirmModal: React.FC<VoidConfirmModalProps> = ({ order, onClo
     setIsSubmitting(true);
 
     setTimeout(() => {
-      const result = voidOrder(order.id, reasonCategory, detailedReason, pin);
+      const result =
+        mode === 'refund'
+          ? refundOrder(order.id, reasonCategory, detailedReason, pin)
+          : voidOrder(order.id, reasonCategory, detailedReason, pin);
       setIsSubmitting(false);
 
       if (result.success && result.voidLog) {
@@ -160,7 +169,7 @@ export const VoidConfirmModal: React.FC<VoidConfirmModalProps> = ({ order, onClo
                 Masukkan PIN Otorisasi Supervisor
               </label>
               <p className="font-body-sm text-[11px] text-on-surface-variant mt-0.5">
-                Otorisator: {supervisors.map((s) => `${s.name} (PIN: ${s.pin})`).join(' atau ')}
+                Otorisator berwenang: {supervisors.map((s) => `${s.name} (${s.role === 'owner' ? 'Owner' : 'General Manager'})`).join(' atau ')}
               </p>
             </div>
 

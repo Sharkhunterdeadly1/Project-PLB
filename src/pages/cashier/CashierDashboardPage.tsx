@@ -1,5 +1,15 @@
-import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import React from 'react';
+import { Link } from 'react-router-dom';
+import {
+  CreditCard,
+  Receipt,
+  Clock,
+  Wallet,
+  ArrowRight,
+  CheckCircle2,
+  Hourglass,
+  CalendarClock,
+} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCafe } from '../../context/CafeContext';
 import { DashboardLayout } from '../../components/shared/DashboardLayout';
@@ -9,186 +19,271 @@ const formatPrice = (n: number) =>
   new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(n);
 
 const STATUS_BADGE: Record<OrderStatus, { label: string; cls: string }> = {
-  menunggu: { label: 'Menunggu',  cls: 'bg-amber-100 text-amber-800 border-amber-200' },
-  proses:   { label: 'Diproses', cls: 'bg-blue-100 text-blue-800 border-blue-200' },
-  siap:     { label: 'Siap',     cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
-  selesai:  { label: 'Selesai',  cls: 'bg-slate-100 text-slate-700 border-slate-200' },
-  void:     { label: 'Void',     cls: 'bg-red-100 text-red-700 border-red-200' },
+  menunggu: { label: 'Menunggu', cls: 'bg-amber-100 text-amber-800 border-amber-200' },
+  proses: { label: 'Diproses', cls: 'bg-blue-100 text-blue-800 border-blue-200' },
+  siap: { label: 'Siap Saji', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
+  selesai: { label: 'Selesai', cls: 'bg-slate-100 text-slate-700 border-slate-200' },
+  void: { label: 'Void', cls: 'bg-red-100 text-red-700 border-red-200' },
 };
 
 export const CashierDashboardPage: React.FC = () => {
-  const navigate = useNavigate();
-  const { currentUser, logout } = useAuth();
-  const { orders, tables, updateOrderStatus, settings } = useCafe();
-  const [activeTab, setActiveTab] = useState<'active' | 'all'>('active');
+  const { currentUser } = useAuth();
+  const { orders, tables, activeShift, shifts, reservations, updateOrderStatus } = useCafe();
 
-  const handleLogout = () => { logout(); navigate('/login'); };
+  const validOrders = orders.filter((o) => o.status !== 'void');
+  const todayRevenue = validOrders.reduce((s, o) => s + o.total, 0);
+  const pendingOrders = orders.filter((o) => o.status === 'menunggu');
+  const activeOrders = orders.filter((o) => o.status === 'menunggu' || o.status === 'proses' || o.status === 'siap');
+  const latestClosedShift = shifts.find((s) => s.status === 'closed');
 
-  const activeOrders = orders.filter(o =>
-    o.status === 'menunggu' || o.status === 'proses' || o.status === 'siap'
-  );
+  const openingCash = activeShift ? activeShift.openingCash : latestClosedShift?.openingCash || 0;
+  const closingOrExpectedCash = activeShift
+    ? activeShift.expectedCash
+    : latestClosedShift?.actualClosingCash || 0;
 
-  const todayOrders = orders.filter(o => {
-    const today = new Date().toDateString();
-    return new Date(o.createdAt).toDateString() === today && o.status !== 'void';
-  });
-
-  const totalRevenueToday = todayOrders.filter(o => o.status === 'selesai').reduce((s, o) => s + o.total, 0);
-  const pendingCount = orders.filter(o => o.status === 'menunggu').length;
-  const occupiedTables = tables.filter(t => t.status === 'terisi').length;
-
-  const displayOrders = activeTab === 'active' ? activeOrders : orders.slice(0, 20);
-
-  const handleAction = (order: Order) => {
-    if (order.status === 'menunggu') updateOrderStatus(order.id, 'proses');
-    else if (order.status === 'proses') updateOrderStatus(order.id, 'siap');
-    else if (order.status === 'siap')   updateOrderStatus(order.id, 'selesai');
-  };
-
-  const getActionLabel = (status: OrderStatus) => {
-    if (status === 'menunggu') return 'Proses';
-    if (status === 'proses')   return 'Siap';
-    if (status === 'siap')     return 'Selesai';
-    return '';
+  const handleCompleteOrder = (order: Order) => {
+    if (order.status === 'siap') {
+      updateOrderStatus(order.id, 'selesai');
+    }
   };
 
   return (
     <DashboardLayout role="cashier">
-      <div className="p-4 md:p-6 space-y-6">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-xl font-bold text-on-surface">Dashboard Kasir</h1>
-            <p className="text-xs text-on-surface-variant mt-0.5">
-              Selamat datang, <span className="font-medium">{currentUser?.name}</span> •
-              Shift: <span className="font-medium">{currentUser?.shift ?? 'Pagi'}</span>
+      <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1500px] mx-auto">
+        {/* POS-Oriented Hero Shortcut Banner */}
+        <div className="bg-gradient-to-r from-sky-900 via-blue-900 to-slate-900 text-white rounded-3xl p-6 shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-400/20 text-sky-200 border border-sky-300/30 uppercase">
+                Front of House • Terminal Kasir
+              </span>
+              <span
+                className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                  activeShift ? 'bg-emerald-500/25 text-emerald-200' : 'bg-amber-500/25 text-amber-200'
+                }`}
+              >
+                {activeShift ? 'Shift Aktif' : 'Shift Belum Dibuka'}
+              </span>
+            </div>
+            <h1 className="font-headline-md text-2xl sm:text-3xl font-bold">
+              Halo, {currentUser?.name || 'Kasir'}!
+            </h1>
+            <p className="text-xs sm:text-sm text-sky-100/80">
+              Shift: <strong>{currentUser?.shift || 'Pagi'}</strong> • Layanan transaksi POS cepat, pembayaran tunai/QRIS/split, dan check-in reservasi.
             </p>
           </div>
-          <button onClick={handleLogout}
-            className="hidden md:flex items-center gap-2 px-4 py-2 rounded-xl text-red-600 hover:bg-red-50 border border-red-200 text-sm font-medium transition-colors">
-            <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>logout</span>
-            Keluar
-          </button>
+
+          <div className="flex flex-wrap gap-2.5">
+            <Link
+              to="/cashier/pos"
+              className="px-5 py-3 bg-white text-blue-950 hover:bg-sky-50 rounded-2xl text-sm font-extrabold shadow-lg transition-all flex items-center gap-2"
+            >
+              <CreditCard className="w-5 h-5" />
+              <span>Buka Terminal POS</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              to="/cashier/shift"
+              className="px-4 py-3 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-2xl text-xs font-bold transition-all flex items-center gap-2"
+            >
+              <Clock className="w-4 h-4" />
+              <span>{activeShift ? 'Tutup / Rekonsiliasi Shift' : 'Buka Shift Kasir'}</span>
+            </Link>
+          </div>
         </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          {[
-            { label: 'Transaksi Hari Ini', value: todayOrders.length, icon: 'receipt_long', color: 'text-blue-600 bg-blue-50' },
-            { label: 'Pendapatan Hari Ini', value: formatPrice(totalRevenueToday), icon: 'payments', color: 'text-emerald-600 bg-emerald-50' },
-            { label: 'Pesanan Pending',     value: pendingCount,       icon: 'hourglass_top', color: 'text-amber-600 bg-amber-50' },
-            { label: 'Meja Terisi',         value: `${occupiedTables}/${tables.length}`, icon: 'table_restaurant', color: 'text-violet-600 bg-violet-50' },
-          ].map((stat) => (
-            <div key={stat.label} className="bg-surface-container-lowest border border-outline-variant rounded-2xl p-4">
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 ${stat.color}`}>
-                <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>{stat.icon}</span>
-              </div>
-              <p className="text-lg font-bold text-on-surface leading-tight">{stat.value}</p>
-              <p className="text-xs text-on-surface-variant mt-0.5">{stat.label}</p>
+        {/* KPI Cards: Transaksi, Pendapatan, Pesanan, Pending */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="bg-surface-container-lowest border border-outline-variant/40 rounded-2xl p-5 shadow-sm">
+            <div className="flex items-center justify-between text-on-surface-variant mb-2">
+              <span className="text-[11px] font-bold uppercase">Transaksi Hari Ini</span>
+              <Receipt className="w-4 h-4 text-blue-600" />
             </div>
-          ))}
+            <p className="text-2xl font-black text-primary font-mono">{validOrders.length}</p>
+            <p className="text-xs text-on-surface-variant mt-1">Nota lunas tercatat</p>
+          </div>
+
+          <div className="bg-surface-container-lowest border border-outline-variant/40 rounded-2xl p-5 shadow-sm">
+            <div className="flex items-center justify-between text-on-surface-variant mb-2">
+              <span className="text-[11px] font-bold uppercase">Pendapatan Transaksi</span>
+              <Wallet className="w-4 h-4 text-emerald-600" />
+            </div>
+            <p className="text-xl sm:text-2xl font-black text-emerald-700 font-mono">{formatPrice(todayRevenue)}</p>
+            <p className="text-xs text-emerald-700 mt-1 font-medium">Akumulasi shift hari ini</p>
+          </div>
+
+          <div className="bg-surface-container-lowest border border-outline-variant/40 rounded-2xl p-5 shadow-sm">
+            <div className="flex items-center justify-between text-on-surface-variant mb-2">
+              <span className="text-[11px] font-bold uppercase">Jumlah Pesanan</span>
+              <CheckCircle2 className="w-4 h-4 text-primary" />
+            </div>
+            <p className="text-2xl font-black text-primary font-mono">{orders.length}</p>
+            <p className="text-xs text-on-surface-variant mt-1">{activeOrders.length} masih aktif di bar</p>
+          </div>
+
+          <div className="bg-amber-50/70 border border-amber-200 rounded-2xl p-5 shadow-sm">
+            <div className="flex items-center justify-between text-amber-800 mb-2">
+              <span className="text-[11px] font-bold uppercase">Pesanan Pending</span>
+              <Hourglass className="w-4 h-4" />
+            </div>
+            <p className="text-2xl font-black text-amber-900 font-mono">{pendingOrders.length}</p>
+            <p className="text-xs text-amber-800 mt-1">Menunggu diproses barista</p>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Active Orders */}
-          <div className="lg:col-span-2 bg-surface-container-lowest border border-outline-variant rounded-2xl overflow-hidden">
-            <div className="flex items-center justify-between p-4 border-b border-outline-variant">
-              <h2 className="font-semibold text-on-surface">Antrian Pesanan</h2>
-              <div className="flex gap-1">
-                {(['active', 'all'] as const).map(tab => (
-                  <button key={tab} onClick={() => setActiveTab(tab)}
-                    className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${activeTab === tab ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:bg-surface-container'}`}>
-                    {tab === 'active' ? `Aktif (${activeOrders.length})` : 'Semua'}
-                  </button>
-                ))}
+        {/* Shift Cash Summary Strip: Status Shift, Kas Awal, Kas Akhir */}
+        <div className="bg-surface-container-lowest border border-outline-variant/40 rounded-2xl p-5 shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-4 items-center">
+          <div>
+            <p className="text-[11px] font-bold uppercase text-outline">Status Shift Kasir</p>
+            <div className="flex items-center gap-2 mt-1">
+              <span
+                className={`w-2.5 h-2.5 rounded-full ${activeShift ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`}
+              />
+              <span className="text-sm font-bold text-primary">
+                {activeShift ? activeShift.shiftName : 'Shift Ditutup'}
+              </span>
+            </div>
+            <p className="text-[11px] text-on-surface-variant mt-0.5">
+              {activeShift ? `Dibuka: ${activeShift.openedAt}` : 'Buka shift sebelum menerima kas tunai'}
+            </p>
+          </div>
+
+          <div className="p-3 rounded-xl bg-surface-container-low">
+            <p className="text-[11px] font-semibold text-on-surface-variant">Informasi Kas Awal</p>
+            <p className="text-lg font-black text-primary font-mono mt-0.5">{formatPrice(openingCash)}</p>
+          </div>
+
+          <div className="p-3 rounded-xl bg-surface-container-low">
+            <p className="text-[11px] font-semibold text-on-surface-variant">
+              {activeShift ? 'Estimasi Kas Akhir (Expected)' : 'Kas Akhir Terakhir'}
+            </p>
+            <p className="text-lg font-black text-emerald-700 font-mono mt-0.5">
+              {formatPrice(closingOrExpectedCash)}
+            </p>
+          </div>
+
+          <div className="flex sm:justify-end">
+            <Link
+              to="/cashier/shift"
+              className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-primary text-on-primary text-xs font-bold hover:bg-primary-container transition-all text-center"
+            >
+              Kelola &amp; Rekonsiliasi Kas
+            </Link>
+          </div>
+        </div>
+
+        {/* Main 2-Col: Recent Transactions + Quick Table/Reservation Check-In */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Transaksi Terbaru */}
+          <div className="lg:col-span-8 bg-surface-container-lowest border border-outline-variant/40 rounded-2xl overflow-hidden shadow-sm">
+            <div className="p-5 border-b border-outline-variant/30 flex items-center justify-between">
+              <div>
+                <h2 className="text-base font-bold text-primary">Transaksi &amp; Antrean Terbaru</h2>
+                <p className="text-xs text-on-surface-variant">Pantau pembayaran lunas dan serahkan pesanan siap saji</p>
               </div>
+              <Link to="/cashier/transactions" className="text-xs font-bold text-blue-700 hover:underline">
+                Semua Transaksi →
+              </Link>
             </div>
 
-            <div className="divide-y divide-outline-variant max-h-[520px] overflow-y-auto">
-              {displayOrders.length === 0 ? (
-                <div className="p-8 text-center">
-                  <span className="material-symbols-outlined text-on-surface-variant text-5xl block mb-2">inbox</span>
-                  <p className="text-on-surface-variant text-sm">Tidak ada pesanan aktif</p>
-                </div>
-              ) : displayOrders.map((order) => {
+            <div className="divide-y divide-outline-variant/20">
+              {orders.slice(0, 6).map((order) => {
                 const badge = STATUS_BADGE[order.status];
-                const actionLabel = getActionLabel(order.status);
                 return (
-                  <div key={order.id} className="p-4 hover:bg-surface-container/50 transition-colors">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="font-bold text-on-surface text-sm">#{order.orderNumber}</span>
-                          <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${badge.cls}`}>{badge.label}</span>
-                          {order.priority && (
-                            <span className="text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-700 border border-red-200 font-medium">Prioritas</span>
-                          )}
-                        </div>
-                        <p className="text-xs text-on-surface-variant truncate">{order.customerName}</p>
-                        <p className="text-xs text-on-surface-variant mt-0.5">
-                          {order.items.length} item • {order.serviceType === 'dine-in' ? `Meja ${order.tableNumber}` : 'Takeaway'}
-                        </p>
+                  <div key={order.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-container-low/50">
+                    <div className="space-y-0.5">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-mono font-bold text-sm text-primary">{order.orderNumber}</span>
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${badge.cls}`}>
+                          {badge.label}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-surface-container text-on-surface-variant">
+                          {order.paymentMethod}
+                        </span>
                       </div>
-                      <div className="text-right flex-shrink-0">
-                        <p className="font-semibold text-sm text-on-surface">{formatPrice(order.total)}</p>
-                        <p className="text-xs text-on-surface-variant">{new Date(order.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</p>
-                      </div>
+                      <p className="text-xs font-semibold text-on-surface">
+                        {order.customerName} •{' '}
+                        <span className="font-normal text-on-surface-variant">
+                          {order.serviceType === 'dine-in' ? order.tableNumber || 'Dine-in' : 'Takeaway'}
+                        </span>
+                      </p>
+                      <p className="text-[11px] text-on-surface-variant">
+                        {order.items.map((i) => `${i.quantity}x ${i.name}`).join(', ')}
+                      </p>
                     </div>
-                    {actionLabel && (
-                      <div className="mt-3 flex justify-end">
-                        <button onClick={() => handleAction(order)}
-                          className="px-4 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-semibold hover:opacity-90 transition-all active:scale-95">
-                          {actionLabel}
-                        </button>
+
+                    <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                      <div className="text-right">
+                        <p className="font-mono font-bold text-sm text-primary">{formatPrice(order.total)}</p>
+                        <p className="text-[11px] text-outline">{order.createdAt}</p>
                       </div>
-                    )}
+                      {order.status === 'siap' && (
+                        <button
+                          onClick={() => handleCompleteOrder(order)}
+                          className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all"
+                        >
+                          Serahkan
+                        </button>
+                      )}
+                    </div>
                   </div>
                 );
               })}
             </div>
           </div>
 
-          {/* Right Panel */}
-          <div className="space-y-4">
-            {/* Quick Action */}
-            <div className="bg-surface-container-lowest border border-outline-variant rounded-2xl p-4">
-              <h3 className="font-semibold text-on-surface mb-3 text-sm">Aksi Cepat</h3>
+          {/* Right Panel: Tables & Reservations */}
+          <div className="lg:col-span-4 space-y-4">
+            <div className="bg-surface-container-lowest border border-outline-variant/40 rounded-2xl p-5 shadow-sm space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-primary flex items-center gap-1.5">
+                  <CalendarClock className="w-4 h-4 text-secondary" />
+                  Check-In Reservasi ({reservations.filter((r) => r.status !== 'selesai' && r.status !== 'dibatalkan').length})
+                </h3>
+                <Link to="/cashier/reservations" className="text-xs font-bold text-blue-700 hover:underline">
+                  Buka →
+                </Link>
+              </div>
               <div className="space-y-2">
-                <Link to="/admin/pesanan"
-                  className="flex items-center gap-3 p-3 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/20 transition-colors">
-                  <span className="material-symbols-outlined text-primary" style={{ fontSize: '20px' }}>add_circle</span>
-                  <span className="text-sm font-medium text-primary">Buat Pesanan Baru</span>
-                </Link>
-                <Link to="/admin/reservasi"
-                  className="flex items-center gap-3 p-3 rounded-xl bg-surface-container hover:bg-surface-container/80 border border-outline-variant transition-colors">
-                  <span className="material-symbols-outlined text-on-surface-variant" style={{ fontSize: '20px' }}>table_restaurant</span>
-                  <span className="text-sm font-medium text-on-surface">Kelola Meja</span>
-                </Link>
+                {reservations
+                  .filter((r) => r.status === 'menunggu' || r.status === 'dikonfirmasi')
+                  .slice(0, 3)
+                  .map((r) => (
+                    <div key={r.id} className="p-2.5 rounded-xl bg-surface-container-low flex items-center justify-between text-xs">
+                      <div>
+                        <p className="font-bold text-primary">{r.guestName}</p>
+                        <p className="text-[11px] text-on-surface-variant">
+                          {r.timeSlot} • {r.guestCount} tamu
+                        </p>
+                      </div>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-secondary-container text-on-secondary-container capitalize">
+                        {r.status}
+                      </span>
+                    </div>
+                  ))}
               </div>
             </div>
 
-            {/* Table Overview */}
-            <div className="bg-surface-container-lowest border border-outline-variant rounded-2xl p-4">
-              <h3 className="font-semibold text-on-surface mb-3 text-sm">Status Meja</h3>
-              <div className="grid grid-cols-3 gap-1.5 max-h-64 overflow-y-auto">
-                {tables.slice(0, 18).map((table) => (
-                  <div key={table.id}
-                    className={`rounded-xl p-2 text-center text-xs font-medium border transition-colors ${
-                      table.status === 'tersedia' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
-                      table.status === 'terisi'   ? 'bg-red-50 text-red-700 border-red-200' :
-                                                   'bg-amber-50 text-amber-700 border-amber-200'
-                    }`}>
-                    <span className="block font-bold">{table.number}</span>
-                    <span className="text-[9px] opacity-70 capitalize">
-                      {table.status === 'tersedia' ? 'Kosong' : table.status === 'terisi' ? 'Terisi' : 'Dipesan'}
-                    </span>
+            <div className="bg-surface-container-lowest border border-outline-variant/40 rounded-2xl p-5 shadow-sm space-y-3">
+              <h3 className="text-sm font-bold text-primary">Status Meja Saat Ini</h3>
+              <div className="grid grid-cols-2 gap-2">
+                {tables.slice(0, 8).map((table) => (
+                  <div
+                    key={table.id}
+                    className={`rounded-xl p-2.5 border text-xs ${
+                      table.status === 'tersedia'
+                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                        : table.status === 'terisi'
+                        ? 'bg-red-50 text-red-800 border-red-200'
+                        : 'bg-amber-50 text-amber-800 border-amber-200'
+                    }`}
+                  >
+                    <p className="font-bold">{table.number}</p>
+                    <p className="text-[10px] capitalize truncate">
+                      {table.currentGuestName || (table.status === 'tersedia' ? 'Tersedia' : table.status)}
+                    </p>
                   </div>
                 ))}
-              </div>
-              <div className="flex gap-3 mt-3 text-xs text-on-surface-variant">
-                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" />Kosong</span>
-                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-red-400 inline-block" />Terisi</span>
-                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-400 inline-block" />Dipesan</span>
               </div>
             </div>
           </div>

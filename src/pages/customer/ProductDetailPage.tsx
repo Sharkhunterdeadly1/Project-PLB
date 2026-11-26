@@ -23,6 +23,23 @@ export const ProductDetailPage: React.FC = () => {
   const [quantity, setQuantity] = useState<number>(1);
   const [notes, setNotes] = useState<string>('');
 
+  if (!item) {
+    return (
+      <div className="max-w-4xl mx-auto w-full px-4 py-16 text-center space-y-4">
+        <h2 className="font-headline-md text-2xl font-bold text-primary">Menu Tidak Ditemukan</h2>
+        <p className="font-body-md text-on-surface-variant max-w-md mx-auto">
+          Menu yang Anda tuju mungkin sudah dipindahkan, habis, atau belum terdaftar di katalog.
+        </p>
+        <button
+          onClick={() => navigate('/menu')}
+          className="px-6 py-2.5 bg-primary text-on-primary rounded-xl font-label-md font-bold hover:opacity-90 transition-all shadow-md"
+        >
+          Kembali ke Menu
+        </button>
+      </div>
+    );
+  }
+
   // Calculate dynamic price
   const basePrice = item.price;
   let unitPrice = basePrice;

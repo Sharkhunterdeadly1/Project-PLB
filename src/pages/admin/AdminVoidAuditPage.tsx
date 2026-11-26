@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useCafe } from '../../context/CafeContext';
+import { useAuth } from '../../context/AuthContext';
 import { VoidAuditLog } from '../../types';
 import { VoidDetailModal } from '../../components/admin/VoidDetailModal';
 import { VoidFilterModal } from '../../components/admin/VoidFilterModal';
@@ -8,7 +9,11 @@ import { VoidExportProgressModal } from '../../components/admin/VoidExportProgre
 import { VoidExportDownloadModal } from '../../components/admin/VoidExportDownloadModal';
 
 export const AdminVoidAuditPage: React.FC = () => {
-  const { voidLogs } = useCafe();
+  const { voidLogs, systemAuditLogs } = useCafe();
+  const { hasPermission } = useAuth();
+
+  const [auditTab, setAuditTab] = useState<'void' | 'system'>('void');
+  const canViewAllSystemAudit = hasPermission('audit:view_all');
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedVoidLog, setSelectedVoidLog] = useState<VoidAuditLog | null>(null);
@@ -86,6 +91,27 @@ export const AdminVoidAuditPage: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          {canViewAllSystemAudit && (
+            <div className="bg-surface-container-low p-1 rounded-full flex text-xs border border-outline-variant/30">
+              <button
+                onClick={() => setAuditTab('void')}
+                className={`px-3.5 py-2 rounded-full font-bold transition-all ${
+                  auditTab === 'void' ? 'bg-primary text-on-primary shadow-sm' : 'text-on-surface-variant'
+                }`}
+              >
+                Void &amp; Refund ({voidLogs.length})
+              </button>
+              <button
+                onClick={() => setAuditTab('system')}
+                className={`px-3.5 py-2 rounded-full font-bold transition-all ${
+                  auditTab === 'system' ? 'bg-primary text-on-primary shadow-sm' : 'text-on-surface-variant'
+                }`}
+              >
+                Log Aktivitas Sistem ({systemAuditLogs.length})
+              </button>
+            </div>
+          )}
+
           <button
             onClick={() => setIsFilterModalOpen(true)}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-surface-container-lowest text-primary font-label-md font-semibold border border-outline-variant/30 hover:bg-surface-container transition-all shadow-sm"
@@ -150,11 +176,53 @@ export const AdminVoidAuditPage: React.FC = () => {
         </div>
 
         <span className="px-3 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-bold text-[11px]">
-          100% Memiliki Otorisasi PIN Valid
+          Immutable Audit Log • Tidak Dapat Dihapus
         </span>
       </div>
 
-      {/* Audit Log Master Table */}
+      {auditTab === 'system' && canViewAllSystemAudit ? (
+        <div className="bg-surface-container-lowest rounded-3xl p-5 sm:p-6 shadow-sm border border-outline-variant/20 overflow-x-auto no-scrollbar">
+          <table className="w-full text-left text-body-sm min-w-[760px]">
+            <thead>
+              <tr className="border-b border-surface-container-high text-outline text-[11px] font-bold uppercase tracking-wider">
+                <th className="pb-3 pl-2">Waktu</th>
+                <th className="pb-3">Aktor &amp; Role</th>
+                <th className="pb-3">Aksi &amp; Modul</th>
+                <th className="pb-3">Target</th>
+                <th className="pb-3 pr-2">Rincian Aktivitas</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-surface-container-high/60">
+              {systemAuditLogs.map((entry) => (
+                <tr key={entry.id} className="hover:bg-surface-container-low transition-colors">
+                  <td className="py-3 pl-2 text-[11px] font-mono text-outline whitespace-nowrap">{entry.timestamp}</td>
+                  <td className="py-3">
+                    <p className="font-bold text-primary text-xs">{entry.actorName}</p>
+                    <span className="text-[10px] uppercase font-semibold text-secondary">{entry.actorRole}</span>
+                  </td>
+                  <td className="py-3">
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                        entry.severity === 'critical'
+                          ? 'bg-red-100 text-red-800'
+                          : entry.severity === 'warning'
+                          ? 'bg-amber-100 text-amber-800'
+                          : 'bg-surface-container text-primary'
+                      }`}
+                    >
+                      {entry.action}
+                    </span>
+                    <span className="block text-[10px] text-outline mt-0.5">{entry.module}</span>
+                  </td>
+                  <td className="py-3 text-xs font-semibold text-primary">{entry.target}</td>
+                  <td className="py-3 pr-2 text-xs text-on-surface-variant">{entry.details}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+      /* Audit Log Master Table */
       <div className="bg-surface-container-lowest rounded-3xl p-5 sm:p-6 shadow-sm border border-outline-variant/20 overflow-x-auto no-scrollbar">
         <table className="w-full text-left text-body-sm min-w-[800px]">
           <thead>
@@ -218,6 +286,7 @@ export const AdminVoidAuditPage: React.FC = () => {
           </tbody>
         </table>
       </div>
+      )}
 
       {/* Modals in Audit Flow */}
       {selectedVoidLog && (

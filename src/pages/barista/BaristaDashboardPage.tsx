@@ -1,220 +1,353 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  Flame,
+  Clock,
+  CheckCircle2,
+  Bell,
+  Volume2,
+  VolumeX,
+  ArrowUpDown,
+  AlertTriangle,
+  Coffee,
+} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCafe } from '../../context/CafeContext';
 import { DashboardLayout } from '../../components/shared/DashboardLayout';
 import { Order, OrderStatus } from '../../types';
 
-const getElapsedMinutes = (createdAt: string): number => {
-  return Math.floor((Date.now() - new Date(createdAt).getTime()) / 60000);
+interface BaristaDashboardPageProps {
+  viewMode?: 'overview' | 'queue' | 'preparing' | 'ready' | 'history';
+}
+
+const getElapsedMinutes = (order: Order): number => {
+  if (order.createdAtIso) {
+    const parsed = new Date(order.createdAtIso).getTime();
+    if (!Number.isNaN(parsed)) {
+      return Math.max(1, Math.floor((Date.now() - parsed) / 60000));
+    }
+  }
+  const match = order.timeElapsed?.match(/\d+/);
+  return match ? Number(match[0]) : 5;
 };
 
 const CARD_STYLES: Partial<Record<OrderStatus, string>> = {
-  menunggu: 'border-amber-300 bg-amber-50',
-  proses:   'border-blue-300 bg-blue-50',
-  siap:     'border-emerald-300 bg-emerald-50',
+  menunggu: 'border-amber-400 bg-amber-50/80',
+  proses: 'border-blue-400 bg-blue-50/80',
+  siap: 'border-emerald-400 bg-emerald-50/80',
+  selesai: 'border-outline-variant/50 bg-surface-container-lowest',
 };
 
-const BADGE_STYLES: Partial<Record<OrderStatus, string>> = {
-  menunggu: 'bg-amber-100 text-amber-800',
-  proses:   'bg-blue-100 text-blue-800',
-  siap:     'bg-emerald-100 text-emerald-800',
-};
+export const BaristaDashboardPage: React.FC<BaristaDashboardPageProps> = ({ viewMode = 'overview' }) => {
+  const { currentUser } = useAuth();
+  const { orders, updateOrderStatus, toggleOrderPriority } = useCafe();
 
-const BADGE_LABELS: Partial<Record<OrderStatus, string>> = {
-  menunggu: 'Menunggu',
-  proses:   'Diproses',
-  siap:     'Siap',
-};
+  const [serviceFilter, setServiceFilter] = useState<'all' | 'dine-in' | 'takeaway' | 'priority'>('all');
+  const [sortBy, setSortBy] = useState<'oldest' | 'newest' | 'priority'>('oldest');
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [, setTick] = useState(0);
 
-export const BaristaDashboardPage: React.FC = () => {
-  const navigate = useNavigate();
-  const { currentUser, logout } = useAuth();
-  const { orders, updateOrderStatus } = useCafe();
-  const [filter, setFilter] = useState<'all' | 'menunggu' | 'proses'>('all');
-  const [tick, setTick] = useState(0);
-
-  // Refresh elapsed times every 30s
+  // Refresh live prep timers every 15s
   useEffect(() => {
-    const interval = setInterval(() => setTick(t => t + 1), 30000);
+    const interval = setInterval(() => setTick((t) => t + 1), 15000);
     return () => clearInterval(interval);
   }, []);
 
-  const handleLogout = () => { logout(); navigate('/login'); };
+  const newWaitingOrders = orders.filter((o) => o.status === 'menunggu');
+  const preparingOrders = orders.filter((o) => o.status === 'proses');
+  const readyOrders = orders.filter((o) => o.status === 'siap');
+  const completedOrders = orders.filter((o) => o.status === 'selesai');
 
-  // Only menunggu + proses orders (KDS relevant)
-  const kdsOrders = orders
-    .filter(o => o.status === 'menunggu' || o.status === 'proses' || o.status === 'siap')
-    .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+  const baseOrders = useMemo(() => {
+    if (viewMode === 'queue') return newWaitingOrders;
+    if (viewMode === 'preparing') return preparingOrders;
+    if (viewMode === 'ready') return readyOrders;
+    if (viewMode === 'history') return completedOrders;
+    return [...newWaitingOrders, ...preparingOrders, ...readyOrders];
+  }, [viewMode, newWaitingOrders, preparingOrders, readyOrders, completedOrders]);
 
-  const filteredOrders = filter === 'all'
-    ? kdsOrders
-    : kdsOrders.filter(o => o.status === filter);
+  const filteredAndSorted = useMemo(() => {
+    return baseOrders
+      .filter((o) => {
+        if (serviceFilter === 'dine-in') return o.serviceType === 'dine-in';
+        if (serviceFilter === 'takeaway') return o.serviceType === 'takeaway';
+        if (serviceFilter === 'priority') return !!o.priority || getElapsedMinutes(o) > 15;
+        return true;
+      })
+      .sort((a, b) => {
+        if (sortBy === 'priority') {
+          const pa = a.priority ? 1 : 0;
+          const pb = b.priority ? 1 : 0;
+          if (pa !== pb) return pb - pa;
+        }
+        const ta = a.createdAtIso ? new Date(a.createdAtIso).getTime() : 0;
+        const tb = b.createdAtIso ? new Date(b.createdAtIso).getTime() : 0;
+        return sortBy === 'newest' ? tb - ta : ta - tb;
+      });
+  }, [baseOrders, serviceFilter, sortBy]);
 
-  const completedToday = orders.filter(o => {
-    const today = new Date().toDateString();
-    return o.status === 'selesai' && new Date(o.createdAt).toDateString() === today;
-  }).length;
+  const viewTitleMap: Record<NonNullable<BaristaDashboardPageProps['viewMode']>, string> = {
+    overview: 'Kitchen Display System (KDS)',
+    queue: 'Antrean Pesanan Baru (Waiting Queue)',
+    preparing: 'Sedang Diseduh / Disiapkan',
+    ready: 'Pesanan Siap Disajikan',
+    history: 'Riwayat Pembuatan Pesanan',
+  };
 
-  const avgPrepTime = kdsOrders.length
-    ? Math.round(kdsOrders.reduce((s, o) => s + getElapsedMinutes(o.createdAt), 0) / kdsOrders.length)
-    : 0;
-
-  const handleAction = (order: Order) => {
+  const handleAdvanceStatus = (order: Order) => {
     if (order.status === 'menunggu') updateOrderStatus(order.id, 'proses');
     else if (order.status === 'proses') updateOrderStatus(order.id, 'siap');
+    else if (order.status === 'siap') updateOrderStatus(order.id, 'selesai');
   };
 
   return (
     <DashboardLayout role="barista">
-      <div className="p-4 md:p-6 space-y-6">
-        {/* Header */}
-        <div className="flex items-center justify-between flex-wrap gap-3">
-          <div>
-            <h1 className="text-xl font-bold text-on-surface flex items-center gap-2">
-              <span className="material-symbols-outlined text-amber-600" style={{ fontSize: '24px' }}>kitchen</span>
-              Kitchen Display
-            </h1>
-            <p className="text-xs text-on-surface-variant mt-0.5">
-              {currentUser?.name} •
-              <span className="ml-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-medium">
-                Shift {currentUser?.shift ?? 'Pagi'}
+      <div className="p-4 sm:p-6 space-y-5 max-w-[1600px] mx-auto">
+        {/* KDS Top Bar */}
+        <div className="bg-stone-900 text-white rounded-3xl p-5 sm:p-6 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30 uppercase">
+                Barista Espresso Bar • KDS Live
               </span>
+              {newWaitingOrders.length > 0 && (
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-500 text-white animate-pulse flex items-center gap-1">
+                  <Bell className="w-3 h-3" />
+                  {newWaitingOrders.length} Pesanan Baru!
+                </span>
+              )}
+            </div>
+            <h1 className="font-headline-sm text-2xl font-bold">{viewTitleMap[viewMode]}</h1>
+            <p className="text-xs text-stone-300">
+              Barista: <strong>{currentUser?.name}</strong> • Shift {currentUser?.shift || 'Pagi'}
             </p>
           </div>
-          <button onClick={handleLogout}
-            className="hidden md:flex items-center gap-2 px-4 py-2 rounded-xl text-red-600 hover:bg-red-50 border border-red-200 text-sm font-medium transition-colors">
-            <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>logout</span>
-            Keluar
-          </button>
-        </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-3 gap-3">
-          <div className="bg-surface-container-lowest border border-outline-variant rounded-2xl p-4 text-center">
-            <p className="text-2xl font-bold text-on-surface">{kdsOrders.length}</p>
-            <p className="text-xs text-on-surface-variant mt-1">Antrian</p>
-          </div>
-          <div className="bg-surface-container-lowest border border-outline-variant rounded-2xl p-4 text-center">
-            <p className="text-2xl font-bold text-on-surface">{avgPrepTime}<span className="text-sm font-normal text-on-surface-variant ml-1">mnt</span></p>
-            <p className="text-xs text-on-surface-variant mt-1">Rata-rata</p>
-          </div>
-          <div className="bg-surface-container-lowest border border-outline-variant rounded-2xl p-4 text-center">
-            <p className="text-2xl font-bold text-on-surface">{completedToday}</p>
-            <p className="text-xs text-on-surface-variant mt-1">Selesai Hari Ini</p>
-          </div>
-        </div>
-
-        {/* Filter */}
-        <div className="flex gap-2 flex-wrap">
-          {([
-            { key: 'all',      label: `Semua (${kdsOrders.length})` },
-            { key: 'menunggu', label: `Menunggu (${kdsOrders.filter(o => o.status === 'menunggu').length})` },
-            { key: 'proses',   label: `Diproses (${kdsOrders.filter(o => o.status === 'proses').length})` },
-          ] as const).map(({ key, label }) => (
-            <button key={key} onClick={() => setFilter(key)}
-              className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${filter === key ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface-variant hover:bg-surface-container/80 border border-outline-variant'}`}>
-              {label}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setSoundEnabled(!soundEnabled)}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-all ${
+                soundEnabled
+                  ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200'
+                  : 'bg-white/10 border-white/20 text-stone-300'
+              }`}
+            >
+              {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+              <span>{soundEnabled ? 'Notifikasi Suara Aktif' : 'Notifikasi Senyap'}</span>
             </button>
-          ))}
+          </div>
         </div>
 
-        {/* Order Grid */}
-        {filteredOrders.length === 0 ? (
-          <div className="text-center py-16">
-            <span className="material-symbols-outlined text-on-surface-variant text-6xl block mb-3">coffee</span>
-            <p className="text-on-surface-variant font-medium">Tidak ada pesanan dalam antrian</p>
-            <p className="text-xs text-on-surface-variant/60 mt-1">Semua pesanan telah diproses!</p>
+        {/* KDS KPI Counters */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="bg-amber-50 border border-amber-300 rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <p className="text-[11px] font-bold uppercase text-amber-800">Pesanan Baru / Menunggu</p>
+              <p className="text-2xl font-black text-amber-950 font-mono mt-0.5">{newWaitingOrders.length}</p>
+            </div>
+            <Clock className="w-7 h-7 text-amber-600" />
+          </div>
+
+          <div className="bg-blue-50 border border-blue-300 rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <p className="text-[11px] font-bold uppercase text-blue-800">Sedang Disiapkan</p>
+              <p className="text-2xl font-black text-blue-950 font-mono mt-0.5">{preparingOrders.length}</p>
+            </div>
+            <Flame className="w-7 h-7 text-blue-600" />
+          </div>
+
+          <div className="bg-emerald-50 border border-emerald-300 rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <p className="text-[11px] font-bold uppercase text-emerald-800">Siap Saji (Ready)</p>
+              <p className="text-2xl font-black text-emerald-950 font-mono mt-0.5">{readyOrders.length}</p>
+            </div>
+            <CheckCircle2 className="w-7 h-7 text-emerald-600" />
+          </div>
+
+          <div className="bg-surface-container-lowest border border-outline-variant/40 rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <p className="text-[11px] font-bold uppercase text-on-surface-variant">Selesai Hari Ini</p>
+              <p className="text-2xl font-black text-primary font-mono mt-0.5">{completedOrders.length}</p>
+            </div>
+            <Coffee className="w-7 h-7 text-primary" />
+          </div>
+        </div>
+
+        {/* Filter & Sort Controls */}
+        <div className="bg-surface-container-lowest border border-outline-variant/40 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2 flex-wrap">
+            {[
+              { id: 'all', label: 'Semua Pesanan' },
+              { id: 'priority', label: 'Prioritas / Urgent' },
+              { id: 'dine-in', label: 'Dine-in' },
+              { id: 'takeaway', label: 'Takeaway' },
+            ].map((f) => (
+              <button
+                key={f.id}
+                onClick={() => setServiceFilter(f.id as any)}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                  serviceFilter === f.id
+                    ? 'bg-primary text-on-primary shadow-sm'
+                    : 'bg-surface-container-low text-on-surface-variant hover:text-primary'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-2 text-xs">
+            <ArrowUpDown className="w-4 h-4 text-outline" />
+            <span className="font-semibold text-on-surface-variant">Urutkan:</span>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as any)}
+              className="px-3 py-1.5 rounded-xl bg-surface-container-low border border-outline-variant/40 font-semibold text-primary"
+            >
+              <option value="oldest">Terlama Masuk (FIFO)</option>
+              <option value="newest">Terbaru Masuk</option>
+              <option value="priority">Prioritas Tertinggi</option>
+            </select>
+          </div>
+        </div>
+
+        {/* High-Readability KDS Ticket Grid */}
+        {filteredAndSorted.length === 0 ? (
+          <div className="bg-surface-container-lowest border border-dashed border-outline-variant rounded-3xl py-16 text-center space-y-2">
+            <Coffee className="w-12 h-12 text-outline mx-auto" />
+            <p className="font-bold text-primary text-base">Tidak ada pesanan pada tampilan ini</p>
+            <p className="text-xs text-on-surface-variant">Semua antrean bar telah ditangani dengan baik.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {filteredOrders.map((order) => {
-              const elapsed = getElapsedMinutes(order.createdAt);
-              const isUrgent = elapsed > 15 && order.status !== 'siap';
-              const cardCls = CARD_STYLES[order.status] ?? 'border-outline-variant bg-surface-container-lowest';
-              const badgeCls = BADGE_STYLES[order.status] ?? 'bg-slate-100 text-slate-700';
-              const badgeLabel = BADGE_LABELS[order.status] ?? order.status;
+            {filteredAndSorted.map((order, idx) => {
+              const elapsed = getElapsedMinutes(order);
+              const isOverdue = elapsed > 15 && order.status !== 'siap' && order.status !== 'selesai';
+              const isUrgent = !!order.priority || isOverdue;
 
               return (
-                <div key={order.id}
-                  className={`border-2 rounded-2xl overflow-hidden transition-all hover:shadow-md ${cardCls} ${isUrgent ? 'ring-2 ring-red-400' : ''}`}>
-                  {/* Card Header */}
-                  <div className="px-4 pt-4 pb-3 flex items-start justify-between">
-                    <div>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-bold text-on-surface">#{order.orderNumber}</span>
-                        <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${badgeCls}`}>{badgeLabel}</span>
-                        {isUrgent && (
-                          <span className="text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-medium flex items-center gap-1">
-                            <span className="material-symbols-outlined" style={{ fontSize: '12px' }}>priority_high</span>
-                            Prioritas
+                <div
+                  key={order.id}
+                  className={`border-2 rounded-3xl p-5 flex flex-col justify-between gap-4 shadow-sm transition-all ${
+                    CARD_STYLES[order.status] || 'border-outline-variant bg-white'
+                  } ${isUrgent ? 'ring-2 ring-red-500/70' : ''}`}
+                >
+                  <div className="space-y-3">
+                    {/* Ticket Header */}
+                    <div className="flex items-start justify-between gap-2 border-b border-black/10 pb-3">
+                      <div>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="px-2 py-0.5 rounded-md bg-stone-900 text-white font-mono text-xs font-bold">
+                            #{idx + 1}
                           </span>
-                        )}
+                          <span className="font-mono font-black text-lg text-primary">{order.orderNumber}</span>
+                          {isUrgent && (
+                            <span className="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold uppercase flex items-center gap-1">
+                              <AlertTriangle className="w-3 h-3" />
+                              Prioritas
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs font-bold text-on-surface mt-1">
+                          {order.customerName} •{' '}
+                          <span className="uppercase text-secondary">
+                            {order.serviceType === 'dine-in' ? order.tableNumber || 'Dine-in' : 'Takeaway'}
+                          </span>
+                        </p>
                       </div>
-                      <p className="text-sm text-on-surface-variant mt-0.5">{order.customerName}</p>
-                    </div>
-                    <div className="text-right flex-shrink-0">
-                      <p className={`text-sm font-semibold ${elapsed > 15 ? 'text-red-600' : elapsed > 10 ? 'text-amber-600' : 'text-on-surface'}`}>
-                        {elapsed}m
-                      </p>
-                      <p className="text-xs text-on-surface-variant">
-                        {new Date(order.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
-                      </p>
-                    </div>
-                  </div>
 
-                  {/* Items */}
-                  <div className="px-4 pb-3 space-y-2">
-                    {order.items.map((item, idx) => (
-                      <div key={idx} className="text-sm">
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-on-surface w-5 text-center">{item.quantity}x</span>
-                          <span className="text-on-surface font-medium flex-1">{item.name}</span>
-                        </div>
-                        <div className="ml-7 flex flex-wrap gap-1 mt-1">
-                          {item.temperature && (
-                            <span className="text-xs px-1.5 py-0.5 rounded-md bg-white/60 text-on-surface-variant border border-black/10">
-                              {item.temperature}
-                            </span>
-                          )}
-                          {item.sweetness && (
-                            <span className="text-xs px-1.5 py-0.5 rounded-md bg-white/60 text-on-surface-variant border border-black/10">
-                              {item.sweetness}
-                            </span>
-                          )}
-                          {item.milk && item.milk !== 'Full Cream' && (
-                            <span className="text-xs px-1.5 py-0.5 rounded-md bg-white/60 text-on-surface-variant border border-black/10">
-                              {item.milk}
-                            </span>
-                          )}
-                          {item.extraShot && (
-                            <span className="text-xs px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-200">
-                              +Extra Shot
-                            </span>
-                          )}
-                        </div>
-                        {item.notes && (
-                          <p className="ml-7 text-xs text-on-surface-variant italic mt-0.5">"{item.notes}"</p>
-                        )}
+                      <div className="text-right shrink-0">
+                        <span
+                          className={`inline-block font-mono text-base font-black ${
+                            isOverdue ? 'text-red-700' : 'text-primary'
+                          }`}
+                        >
+                          {elapsed} mnt
+                        </span>
+                        <p className="text-[11px] text-on-surface-variant">{order.createdAt}</p>
                       </div>
-                    ))}
+                    </div>
+
+                    {/* Items & Customizations */}
+                    <div className="space-y-2.5">
+                      {order.items.map((item, i) => (
+                        <div key={i} className="p-2.5 rounded-xl bg-white/80 border border-black/10">
+                          <div className="flex items-center gap-2">
+                            <span className="px-2 py-0.5 rounded-lg bg-primary text-on-primary font-mono font-bold text-sm">
+                              {item.quantity}x
+                            </span>
+                            <span className="font-bold text-sm text-primary flex-1">{item.name}</span>
+                          </div>
+                          <div className="mt-1.5 flex flex-wrap gap-1.5">
+                            {item.temperature && (
+                              <span className="px-2 py-0.5 rounded-md bg-sky-100 text-sky-900 text-[11px] font-bold">
+                                {item.temperature}
+                              </span>
+                            )}
+                            {item.sweetness && (
+                              <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[11px] font-bold">
+                                {item.sweetness}
+                              </span>
+                            )}
+                            {item.milk && (
+                              <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 text-[11px] font-bold">
+                                {item.milk}
+                              </span>
+                            )}
+                            {item.extraShot && (
+                              <span className="px-2 py-0.5 rounded-md bg-rose-100 text-rose-900 text-[11px] font-bold">
+                                +Extra Shot
+                              </span>
+                            )}
+                          </div>
+                          {item.notes && (
+                            <p className="mt-1.5 text-xs font-semibold text-red-700 bg-red-50 px-2 py-1 rounded-lg">
+                              Catatan Item: "{item.notes}"
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+
                     {order.notes && (
-                      <div className="mt-2 p-2 rounded-lg bg-white/50 border border-black/10">
-                        <p className="text-xs text-on-surface-variant"><span className="font-medium">Catatan:</span> {order.notes}</p>
+                      <div className="p-2.5 rounded-xl bg-amber-100/80 border border-amber-300 text-xs text-amber-950 font-semibold">
+                        Catatan Pelanggan: {order.notes}
                       </div>
                     )}
                   </div>
 
-                  {/* Action */}
-                  {(order.status === 'menunggu' || order.status === 'proses') && (
-                    <div className="px-4 pb-4">
-                      <button onClick={() => handleAction(order)}
-                        className={`w-full py-2.5 rounded-xl font-semibold text-sm transition-all active:scale-[0.98] ${
+                  {/* KDS Action Controls */}
+                  {order.status !== 'selesai' && order.status !== 'void' && (
+                    <div className="flex items-center gap-2 pt-2 border-t border-black/10">
+                      <button
+                        type="button"
+                        onClick={() => toggleOrderPriority(order.id)}
+                        className={`px-3 py-2.5 rounded-xl text-xs font-bold border transition-all ${
+                          order.priority
+                            ? 'bg-red-600 text-white border-red-600'
+                            : 'bg-white text-primary border-outline-variant hover:bg-surface-container'
+                        }`}
+                        title="Tandai / Hapus Prioritas"
+                      >
+                        {order.priority ? '★ Prioritas' : '☆ Prioritas'}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleAdvanceStatus(order)}
+                        className={`flex-1 py-2.5 px-4 rounded-xl font-bold text-sm text-white shadow-sm transition-all active:scale-[0.98] ${
                           order.status === 'menunggu'
-                            ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                            : 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                        }`}>
-                        {order.status === 'menunggu' ? 'Mulai Proses' : 'Siap Sajikan'}
+                            ? 'bg-blue-600 hover:bg-blue-700'
+                            : order.status === 'proses'
+                            ? 'bg-emerald-600 hover:bg-emerald-700'
+                            : 'bg-stone-800 hover:bg-stone-900'
+                        }`}
+                      >
+                        {order.status === 'menunggu'
+                          ? 'Mulai Seduh (Preparing)'
+                          : order.status === 'proses'
+                          ? 'Tandai Siap Saji (Ready)'
+                          : 'Selesaikan Penyerahan'}
                       </button>
                     </div>
                   )}

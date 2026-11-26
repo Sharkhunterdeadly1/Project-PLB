@@ -1,16 +1,25 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { useCafe } from '../../context/CafeContext';
+import { useAuth } from '../../context/AuthContext';
+import { getDefaultDashboardPath } from '../../utils/rbac';
 
 export const CustomerBottomNav: React.FC = () => {
   const { cartTotalCount } = useCafe();
+  const { currentUser } = useAuth();
+
+  const accountTarget = currentUser
+    ? currentUser.role === 'customer'
+      ? '/customer/dashboard'
+      : getDefaultDashboardPath(currentUser.role)
+    : '/login';
 
   const navItems = [
-    { to: '/', label: 'Beranda', icon: 'home' },
+    { to: '/', label: 'Home', icon: 'home', end: true },
     { to: '/menu', label: 'Menu', icon: 'local_cafe' },
     { to: '/reservasi', label: 'Reservasi', icon: 'event_seat' },
-    { to: '/checkout', label: 'Keranjang', icon: 'local_mall', badge: cartTotalCount },
-    { to: '/admin', label: 'Admin', icon: 'admin_panel_settings' },
+    { to: '/checkout', label: 'Cart', icon: 'local_mall', badge: cartTotalCount },
+    { to: accountTarget, label: currentUser ? 'Akun' : 'Login', icon: currentUser ? 'person' : 'login' },
   ];
 
   return (
@@ -20,7 +29,7 @@ export const CustomerBottomNav: React.FC = () => {
           <NavLink
             key={item.to}
             to={item.to}
-            end={item.to === '/'}
+            end={item.end}
             className={({ isActive }) =>
               `relative flex flex-col items-center justify-center min-w-[56px] min-h-[44px] transition-colors ${
                 isActive
@@ -29,12 +38,8 @@ export const CustomerBottomNav: React.FC = () => {
               }`
             }
           >
-            <span className="material-symbols-outlined text-[24px]">
-              {item.icon}
-            </span>
-            <span className="font-label-sm text-[11px] mt-0.5">
-              {item.label}
-            </span>
+            <span className="material-symbols-outlined text-[24px]">{item.icon}</span>
+            <span className="font-label-sm text-[11px] mt-0.5">{item.label}</span>
             {item.badge !== undefined && item.badge > 0 && (
               <span className="absolute top-1 right-2 w-4 h-4 rounded-full bg-tertiary text-on-tertiary font-bold text-[9px] flex items-center justify-center">
                 {item.badge}

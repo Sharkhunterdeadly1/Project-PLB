@@ -97,19 +97,24 @@ export default {
         sans: ["Plus Jakarta Sans", "sans-serif"],
       },
       fontSize: {
-        "body-sm": ["12px", { lineHeight: "18px", fontWeight: "400" }],
-        "body-md": ["14px", { lineHeight: "22px", fontWeight: "400" }],
+        /* ── Upscaled body & label tokens ── */
+        "body-sm": ["13px", { lineHeight: "20px", fontWeight: "400" }],
+        "body-md": ["15px", { lineHeight: "24px", fontWeight: "400" }],
         "body-lg": ["16px", { lineHeight: "26px", fontWeight: "400" }],
+        /* ── Headlines ── */
+        "headline-sm": ["18px", { lineHeight: "28px", fontWeight: "500" }],
+        "headline-md": ["22px", { lineHeight: "32px", fontWeight: "500" }],
         "headline-lg": ["32px", { lineHeight: "40px", fontWeight: "600" }],
-        "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "600" }],
-        "label-lg": ["14px", { lineHeight: "20px", letterSpacing: "0.01em", fontWeight: "600" }],
-        "label-sm": ["11px", { lineHeight: "14px", letterSpacing: "0.04em", fontWeight: "600" }],
-        "headline-md": ["22px", { lineHeight: "30px", fontWeight: "500" }],
         "headline-lg-mobile": ["26px", { lineHeight: "34px", fontWeight: "600" }],
+        /* ── Labels ── */
+        "label-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.04em", fontWeight: "600" }],
+        "label-md": ["13px", { lineHeight: "18px", letterSpacing: "0.02em", fontWeight: "600" }],
+        "label-lg": ["15px", { lineHeight: "22px", letterSpacing: "0.01em", fontWeight: "600" }],
+        /* ── Display ── */
         "display-lg-mobile": ["36px", { lineHeight: "44px", letterSpacing: "-0.01em", fontWeight: "600" }],
         "display-lg": ["48px", { lineHeight: "56px", letterSpacing: "-0.02em", fontWeight: "600" }],
-        "currency-display": ["16px", { lineHeight: "22px", letterSpacing: "-0.01em", fontWeight: "700" }],
-        "headline-sm": ["18px", { lineHeight: "26px", fontWeight: "500" }],
+        /* ── Special ── */
+        "currency-display": ["17px", { lineHeight: "24px", letterSpacing: "-0.01em", fontWeight: "700" }],
       },
     },
   },

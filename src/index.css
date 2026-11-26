@@ -9,15 +9,205 @@
     background-color: #fcf9f3;
     color: #1c1c18;
     font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 16px;
   }
-  
+
   body {
     overscroll-behavior: none;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* ── Global input / button baseline ── */
+  input, textarea, select {
+    font-size: 15px;
+    min-height: 44px;
+  }
+
+  button {
+    font-size: 15px;
+  }
+
+  label {
+    font-size: 15px;
   }
 }
 
-/* Custom Hide Scrollbar */
+/* ─────────────────────────────────────────
+   GLOBAL COMPONENT LAYER — size tokens
+   Applied centrally so every page inherits
+   without touching individual components.
+───────────────────────────────────────── */
+@layer components {
+
+  /* ── STAT / KPI CARDS ── */
+  .stat-card {
+    @apply bg-surface-container-lowest border border-outline-variant/40 rounded-2xl p-6 shadow-sm;
+  }
+  .stat-card-label {
+    @apply text-[13px] font-bold uppercase tracking-wider text-on-surface-variant;
+  }
+  .stat-card-value {
+    @apply text-3xl font-black text-primary font-mono leading-tight mt-1;
+  }
+  .stat-card-sub {
+    @apply text-[13px] mt-2 flex items-center gap-1 font-semibold;
+  }
+  .stat-card-icon {
+    @apply w-11 h-11 rounded-xl flex items-center justify-center shrink-0;
+  }
+  .stat-card-icon svg {
+    @apply w-6 h-6;
+  }
+
+  /* ── SECTION HEADERS ── */
+  .section-title {
+    @apply text-xl font-bold text-primary;
+  }
+  .page-title {
+    @apply text-2xl sm:text-3xl font-bold text-primary;
+  }
+
+  /* ── SIDEBAR NAV ITEMS ── */
+  .nav-item {
+    @apply flex items-center justify-between px-4 py-3 rounded-xl text-[15px] font-medium transition-all;
+  }
+  .nav-item-active {
+    @apply bg-primary text-on-primary font-semibold shadow-sm;
+  }
+  .nav-item-inactive {
+    @apply text-on-surface-variant hover:bg-surface-container hover:text-primary;
+  }
+  .nav-item-icon {
+    @apply w-5 h-5 shrink-0;
+  }
+  .nav-badge {
+    @apply px-2 py-0.5 rounded-full bg-tertiary text-on-tertiary text-[12px] font-bold shrink-0;
+  }
+
+  /* ── TABLES ── */
+  .table-container {
+    @apply overflow-x-auto rounded-2xl border border-outline-variant/40 bg-surface-container-lowest;
+  }
+  table.bnb-table {
+    @apply w-full border-collapse;
+  }
+  table.bnb-table thead th {
+    @apply px-5 py-4 text-left text-[13px] font-bold uppercase tracking-wider text-on-surface-variant bg-surface-container-low border-b border-outline-variant/40;
+  }
+  table.bnb-table tbody td {
+    @apply px-5 py-4 text-[14px] text-on-surface border-b border-outline-variant/20 align-middle;
+  }
+  table.bnb-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  table.bnb-table tbody tr {
+    @apply hover:bg-surface-container-low/50 transition-colors;
+  }
+
+  /* ── BUTTONS ── */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50;
+  }
+  .btn-sm {
+    @apply text-[13px] px-3.5 py-1.5 min-h-[34px];
+  }
+  .btn-md {
+    @apply text-[15px] px-5 py-2.5 min-h-[44px];
+  }
+  .btn-lg {
+    @apply text-[16px] px-6 py-3 min-h-[48px];
+  }
+  .btn-primary {
+    @apply bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container shadow-sm;
+  }
+  .btn-secondary {
+    @apply bg-secondary-container text-on-secondary-container hover:brightness-95;
+  }
+  .btn-ghost {
+    @apply bg-transparent text-on-surface-variant hover:bg-surface-container border border-outline-variant/40;
+  }
+  .btn-danger {
+    @apply bg-error text-on-error hover:brightness-90;
+  }
+
+  /* ── FORM INPUTS ── */
+  .form-input {
+    @apply w-full text-[15px] px-4 py-3 min-h-[46px] rounded-xl border border-outline-variant/60 bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors;
+  }
+  .form-label {
+    @apply block text-[14px] font-semibold text-on-surface mb-1.5;
+  }
+  .form-select {
+    @apply w-full text-[15px] px-4 py-3 min-h-[46px] rounded-xl border border-outline-variant/60 bg-surface-container-lowest text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors;
+  }
+  .form-group {
+    @apply space-y-1.5;
+  }
+
+  /* ── BADGES ── */
+  .badge {
+    @apply inline-flex items-center px-2.5 py-1 rounded-full text-[13px] font-semibold;
+  }
+  .badge-sm {
+    @apply px-2 py-0.5 text-[12px];
+  }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    @apply fixed inset-0 z-50 bg-inverse-surface/50 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto;
+  }
+  .modal-box {
+    @apply relative w-full max-w-lg my-auto bg-surface-container-lowest rounded-3xl shadow-2xl border border-outline-variant/30;
+  }
+  .modal-header {
+    @apply p-6 border-b border-outline-variant/30 flex items-center justify-between gap-4;
+  }
+  .modal-title {
+    @apply text-[18px] font-bold text-primary;
+  }
+  .modal-body {
+    @apply p-6 space-y-5;
+  }
+  .modal-footer {
+    @apply p-6 border-t border-outline-variant/30 flex flex-col sm:flex-row-reverse gap-3;
+  }
+
+  /* ── CARDS (dashboard blocks) ── */
+  .dash-card {
+    @apply bg-surface-container-lowest border border-outline-variant/40 rounded-2xl shadow-sm overflow-hidden;
+  }
+  .dash-card-header {
+    @apply px-6 py-4 border-b border-outline-variant/30 flex items-center justify-between gap-4;
+  }
+  .dash-card-title {
+    @apply text-[16px] font-bold text-primary;
+  }
+  .dash-card-body {
+    @apply p-6;
+  }
+
+  /* ── PAGE WRAPPER ── */
+  .page-wrapper {
+    @apply p-5 sm:p-7 lg:p-8 space-y-7 max-w-[1600px] mx-auto;
+  }
+  .page-grid-5 {
+    @apply grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-5;
+  }
+  .page-grid-4 {
+    @apply grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5;
+  }
+  .page-grid-3 {
+    @apply grid grid-cols-1 md:grid-cols-3 gap-5;
+  }
+  .page-grid-2 {
+    @apply grid grid-cols-1 md:grid-cols-2 gap-5;
+  }
+}
+
+/* ─────────────────────────────────────────
+   SCROLLBAR UTILITIES
+───────────────────────────────────────── */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -26,12 +216,42 @@
   scrollbar-width: none;
 }
 
-/* Pulse animation utility */
+/* Thin scrollbar for data tables */
+.thin-scrollbar::-webkit-scrollbar {
+  height: 5px;
+  width: 5px;
+}
+.thin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.thin-scrollbar::-webkit-scrollbar-thumb {
+  background: #d5c3bb;
+  border-radius: 9999px;
+}
+
+/* ─────────────────────────────────────────
+   ANIMATIONS
+───────────────────────────────────────── */
 @keyframes softPulse {
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.85; transform: scale(0.98); }
 }
-
 .animate-soft-pulse {
   animation: softPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes scaleUp {
+  from { opacity: 0; transform: scale(0.95) translateY(6px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+.animate-scale-up {
+  animation: scaleUp 0.2s ease-out both;
+}
+
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.animate-slide-in-left {
+  animation: slideInLeft 0.22s ease-out both;
 }

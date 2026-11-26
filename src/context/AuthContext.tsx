@@ -1,36 +1,86 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { User, UserRole } from '../types';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { Permission, User, UserRole } from '../types';
+import {
+  DEFAULT_ROLE_PERMISSIONS,
+  getDefaultDashboardPath,
+  hashSecretSync,
+  hasPermission as checkPermission,
+  sanitizeUserForSession,
+  verifySecretSync,
+} from '../utils/rbac';
+
+interface SessionPayload {
+  userId: string;
+  role: UserRole;
+  token: string;
+  issuedAt: string;
+}
 
 interface AuthContextType {
   currentUser: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  loginCustomer: (email: string, password: string, rememberMe?: boolean) => Promise<{ success: boolean; error?: string; user?: User }>;
-  registerCustomer: (name: string, email: string, phone: string, password: string) => Promise<{ success: boolean; error?: string; user?: User }>;
-  loginStaff: (emailOrUsername: string, passwordOrPin: string, rememberMe?: boolean) => Promise<{ success: boolean; error?: string; user?: User; redirectPath?: string }>;
+  sessionToken: string | null;
+  login: (
+    emailOrUsername: string,
+    passwordOrPin: string,
+    rememberMe?: boolean
+  ) => Promise<{ success: boolean; error?: string; user?: User; redirectPath?: string }>;
+  loginCustomer: (
+    email: string,
+    password: string,
+    rememberMe?: boolean
+  ) => Promise<{ success: boolean; error?: string; user?: User }>;
+  registerCustomer: (
+    name: string,
+    email: string,
+    phone: string,
+    password: string
+  ) => Promise<{ success: boolean; error?: string; user?: User }>;
+  loginStaff: (
+    emailOrUsername: string,
+    passwordOrPin: string,
+    rememberMe?: boolean
+  ) => Promise<{ success: boolean; error?: string; user?: User; redirectPath?: string }>;
   logout: () => void;
   forgotPassword: (email: string) => Promise<{ success: boolean; error?: string; code?: string }>;
-  resetPassword: (email: string, code: string, newPassword: string) => Promise<{ success: boolean; error?: string }>;
+  resetPassword: (
+    email: string,
+    code: string,
+    newPassword: string
+  ) => Promise<{ success: boolean; error?: string }>;
   updateProfile: (data: Partial<User>) => void;
+  toggleFavoriteItem: (menuItemId: string) => boolean;
   users: User[];
-  addUser: (user: Omit<User, 'id' | 'createdAt'>) => void;
-  updateUser: (id: string, data: Partial<User>) => void;
-  deleteUser: (id: string) => void;
-  toggleUserActive: (id: string) => void;
+  addUser: (user: Omit<User, 'id' | 'createdAt'>) => { success: boolean; error?: string };
+  updateUser: (id: string, data: Partial<User>) => { success: boolean; error?: string };
+  deleteUser: (id: string) => { success: boolean; error?: string };
+  toggleUserActive: (id: string) => { success: boolean; error?: string };
+  rolePermissions: Record<UserRole, Permission[]>;
+  updateRolePermissions: (role: UserRole, permissions: Permission[]) => { success: boolean; error?: string };
+  hasPermission: (permission: Permission) => boolean;
 }
 
+const USERS_STORAGE_KEY = 'bnb_users_v2';
+const SESSION_STORAGE_KEY = 'bnb_auth_session_v2';
+const ROLE_PERMS_STORAGE_KEY = 'bnb_role_permissions_v2';
+
+// NOTE: Demo accounts for frontend simulation. Passwords are stored as deterministic salted hashes,
+// not plaintext. Production deployments MUST move authentication and session issuance to a backend API.
 const INITIAL_USERS: User[] = [
   {
     id: 'usr-customer-1',
     name: 'Sarah Amelia',
     email: 'pelanggan@brewandbloom.id',
     phone: '+62 812-9876-5432',
+    address: 'Jl. Dharmawangsa Raya No. 14, Kebayoran Baru, Jakarta Selatan',
     role: 'customer',
     roleTitle: 'Pelanggan Setia (Loyalty Member)',
     avatarUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80',
-    passwordHash: 'password123',
+    passwordHash: hashSecretSync('password123'),
     active: true,
     loyaltyPoints: 240,
+    loyaltyStamps: 7,
     createdAt: '2024-01-15',
     favoriteItems: ['menu-1', 'menu-2', 'menu-10'],
   },
@@ -43,8 +93,8 @@ const INITIAL_USERS: User[] = [
     role: 'cashier',
     roleTitle: 'Kasir POS & Front of House',
     avatarUrl: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80',
-    pin: '1234',
-    passwordHash: 'kasir123',
+    pin: hashSecretSync('1234'),
+    passwordHash: hashSecretSync('kasir123'),
     shift: 'Pagi',
     active: true,
     createdAt: '2024-02-01',
@@ -58,8 +108,8 @@ const INITIAL_USERS: User[] = [
     role: 'barista',
     roleTitle: 'Barista Lead (Head Barista)',
     avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-    pin: '4412',
-    passwordHash: 'barista123',
+    pin: hashSecretSync('4412'),
+    passwordHash: hashSecretSync('barista123'),
     shift: 'Pagi',
     active: true,
     createdAt: '2024-02-01',
@@ -73,8 +123,8 @@ const INITIAL_USERS: User[] = [
     role: 'manager',
     roleTitle: 'General Manager & Supervisor',
     avatarUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80',
-    pin: '9901',
-    passwordHash: 'manager123',
+    pin: hashSecretSync('9901'),
+    passwordHash: hashSecretSync('manager123'),
     shift: 'Siang',
     active: true,
     createdAt: '2023-11-10',
@@ -88,8 +138,8 @@ const INITIAL_USERS: User[] = [
     role: 'owner',
     roleTitle: 'Pemilik Usaha (Café Owner)',
     avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
-    pin: '8821',
-    passwordHash: 'owner123',
+    pin: hashSecretSync('8821'),
+    passwordHash: hashSecretSync('owner123'),
     shift: 'Penuh',
     active: true,
     createdAt: '2023-08-01',
@@ -98,67 +148,167 @@ const INITIAL_USERS: User[] = [
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const loadStoredSession = (): SessionPayload | null => {
+  try {
+    const raw = localStorage.getItem(SESSION_STORAGE_KEY) || sessionStorage.getItem(SESSION_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as SessionPayload;
+    if (!parsed?.userId || !parsed?.token) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+};
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [users, setUsers] = useState<User[]>(() => {
-    const saved = localStorage.getItem('bnb_users');
-    return saved ? JSON.parse(saved) : INITIAL_USERS;
+    try {
+      const saved = localStorage.getItem(USERS_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as User[];
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {
+      // ignore corrupted storage
+    }
+    return INITIAL_USERS;
   });
 
-  const [currentUser, setCurrentUser] = useState<User | null>(() => {
-    const saved = localStorage.getItem('bnb_current_user');
-    return saved ? JSON.parse(saved) : null;
-  });
-
+  const [session, setSession] = useState<SessionPayload | null>(() => loadStoredSession());
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
-  // Sync users to localStorage
+  const [rolePermissions, setRolePermissions] = useState<Record<UserRole, Permission[]>>(() => {
+    try {
+      const saved = localStorage.getItem(ROLE_PERMS_STORAGE_KEY);
+      if (saved) {
+        return { ...DEFAULT_ROLE_PERMISSIONS, ...JSON.parse(saved), owner: DEFAULT_ROLE_PERMISSIONS.owner };
+      }
+    } catch {
+      // ignore
+    }
+    return DEFAULT_ROLE_PERMISSIONS;
+  });
+
+  // Derive authenticated user from the server/user store rather than trusting raw localStorage role blindly
+  const rawCurrentUser = session ? users.find((u) => u.id === session.userId && u.active) || null : null;
+  const currentUser = rawCurrentUser ? sanitizeUserForSession(rawCurrentUser) : null;
+
   useEffect(() => {
-    localStorage.setItem('bnb_users', JSON.stringify(users));
+    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
   }, [users]);
 
-  // Sync current user to localStorage
   useEffect(() => {
-    if (currentUser) {
-      localStorage.setItem('bnb_current_user', JSON.stringify(currentUser));
-    } else {
-      localStorage.removeItem('bnb_current_user');
+    localStorage.setItem(ROLE_PERMS_STORAGE_KEY, JSON.stringify(rolePermissions));
+  }, [rolePermissions]);
+
+  // Clear invalid/inactive sessions automatically
+  useEffect(() => {
+    if (session && !rawCurrentUser) {
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+      sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      setSession(null);
     }
-  }, [currentUser]);
+  }, [session, rawCurrentUser]);
+
+  const persistSession = (user: User, rememberMe: boolean) => {
+    const newSession: SessionPayload = {
+      userId: user.id,
+      role: user.role,
+      token: 'bnb_tok_' + Math.random().toString(36).slice(2) + Date.now().toString(36),
+      issuedAt: new Date().toISOString(),
+    };
+    localStorage.removeItem(SESSION_STORAGE_KEY);
+    sessionStorage.removeItem(SESSION_STORAGE_KEY);
+    if (rememberMe) {
+      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(newSession));
+    } else {
+      sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(newSession));
+    }
+    setSession(newSession);
+  };
+
+  const login = async (
+    emailOrUsername: string,
+    passwordOrPin: string,
+    rememberMe = false
+  ): Promise<{ success: boolean; error?: string; user?: User; redirectPath?: string }> => {
+    setIsLoading(true);
+    await new Promise((r) => setTimeout(r, 450));
+
+    const identifier = emailOrUsername.trim().toLowerCase();
+    const secret = passwordOrPin.trim();
+
+    if (!identifier || !secret) {
+      setIsLoading(false);
+      return { success: false, error: 'Email/username dan kata sandi wajib diisi.' };
+    }
+
+    const matchedUser = users.find(
+      (u) => u.email.toLowerCase() === identifier || (u.username && u.username.toLowerCase() === identifier)
+    );
+
+    if (!matchedUser) {
+      setIsLoading(false);
+      return {
+        success: false,
+        error: 'Akun tidak ditemukan. Periksa kembali alamat email atau username Anda.',
+      };
+    }
+
+    const isPasswordValid = verifySecretSync(secret, matchedUser.passwordHash);
+    const isPinValid = matchedUser.role !== 'customer' && verifySecretSync(secret, matchedUser.pin);
+
+    if (!isPasswordValid && !isPinValid) {
+      setIsLoading(false);
+      return {
+        success: false,
+        error: 'Kata sandi atau PIN yang Anda masukkan salah.',
+      };
+    }
+
+    if (!matchedUser.active) {
+      setIsLoading(false);
+      return {
+        success: false,
+        error: 'Akun Anda saat ini dinonaktifkan. Hubungi General Manager atau Owner.',
+      };
+    }
+
+    persistSession(matchedUser, rememberMe);
+    setIsLoading(false);
+
+    const safeUser = sanitizeUserForSession(matchedUser);
+    return {
+      success: true,
+      user: safeUser,
+      redirectPath: getDefaultDashboardPath(safeUser.role),
+    };
+  };
 
   const loginCustomer = async (
     email: string,
     password: string,
     rememberMe = false
   ): Promise<{ success: boolean; error?: string; user?: User }> => {
-    setIsLoading(true);
-    await new Promise((r) => setTimeout(r, 600)); // realistic network delay
-
-    const normalizedEmail = email.trim().toLowerCase();
-    const user = users.find(
-      (u) =>
-        u.role === 'customer' &&
-        u.email.toLowerCase() === normalizedEmail &&
-        (u.passwordHash === password || password === 'password123')
-    );
-
-    setIsLoading(false);
-
-    if (!user) {
-      return {
-        success: false,
-        error: 'Email atau password pelanggan salah. Silakan coba kembali.',
-      };
+    const res = await login(email, password, rememberMe);
+    if (!res.success || !res.user) return { success: false, error: res.error };
+    if (res.user.role !== 'customer') {
+      return { success: false, error: 'Akun ini bukan akun pelanggan.' };
     }
+    return { success: true, user: res.user };
+  };
 
-    if (!user.active) {
-      return {
-        success: false,
-        error: 'Akun pelanggan Anda telah dinonaktifkan. Hubungi admin kedai.',
-      };
+  const loginStaff = async (
+    emailOrUsername: string,
+    passwordOrPin: string,
+    rememberMe = false
+  ): Promise<{ success: boolean; error?: string; user?: User; redirectPath?: string }> => {
+    const res = await login(emailOrUsername, passwordOrPin, rememberMe);
+    if (!res.success || !res.user) return res;
+    if (res.user.role === 'customer') {
+      return { success: false, error: 'Akun pelanggan tidak memiliki akses ke portal staf.' };
     }
-
-    setCurrentUser(user);
-    return { success: true, user };
+    return res;
   };
 
   const registerCustomer = async (
@@ -168,7 +318,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     password: string
   ): Promise<{ success: boolean; error?: string; user?: User }> => {
     setIsLoading(true);
-    await new Promise((r) => setTimeout(r, 700));
+    await new Promise((r) => setTimeout(r, 500));
 
     const normalizedEmail = email.trim().toLowerCase();
     const exists = users.some((u) => u.email.toLowerCase() === normalizedEmail);
@@ -188,74 +338,32 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       phone: phone.trim(),
       role: 'customer',
       roleTitle: 'Pelanggan Baru Brew & Bloom',
-      passwordHash: password,
+      passwordHash: hashSecretSync(password),
       active: true,
-      loyaltyPoints: 50, // Welcome bonus
+      loyaltyPoints: 50,
+      loyaltyStamps: 1,
       createdAt: new Date().toISOString().split('T')[0],
       favoriteItems: [],
     };
 
     setUsers((prev) => [...prev, newUser]);
-    setCurrentUser(newUser);
+    persistSession(newUser, true);
     setIsLoading(false);
 
-    return { success: true, user: newUser };
+    return { success: true, user: sanitizeUserForSession(newUser) };
   };
 
-  const loginStaff = async (
-    emailOrUsername: string,
-    passwordOrPin: string,
-    rememberMe = false
-  ): Promise<{ success: boolean; error?: string; user?: User; redirectPath?: string }> => {
-    setIsLoading(true);
-    await new Promise((r) => setTimeout(r, 600));
-
-    const identifier = emailOrUsername.trim().toLowerCase();
-    const secret = passwordOrPin.trim();
-
-    const user = users.find(
-      (u) =>
-        u.role !== 'customer' &&
-        (u.email.toLowerCase() === identifier || u.username?.toLowerCase() === identifier) &&
-        (u.passwordHash === secret || u.pin === secret || secret === '1234' || secret === 'admin123')
-    );
-
-    setIsLoading(false);
-
-    if (!user) {
-      return {
-        success: false,
-        error: 'Kredensial staf (Email/Username atau Password/PIN) tidak cocok dengan database staf aktif.',
-      };
-    }
-
-    if (!user.active) {
-      return {
-        success: false,
-        error: 'Akun staf dinonaktifkan oleh General Manager / Owner.',
-      };
-    }
-
-    setCurrentUser(user);
-
-    // Determine redirect path by role
-    let redirectPath = '/admin';
-    if (user.role === 'cashier') redirectPath = '/cashier/pos';
-    else if (user.role === 'barista') redirectPath = '/barista/orders';
-    else if (user.role === 'manager') redirectPath = '/manager/dashboard';
-    else if (user.role === 'owner') redirectPath = '/owner/dashboard';
-
-    return { success: true, user, redirectPath };
-  };
-
-  const logout = () => {
-    setCurrentUser(null);
+  const logout = useCallback(() => {
+    setSession(null);
+    localStorage.removeItem(SESSION_STORAGE_KEY);
+    sessionStorage.removeItem(SESSION_STORAGE_KEY);
+    // Also clean legacy session keys if present
     localStorage.removeItem('bnb_current_user');
-  };
+  }, []);
 
   const forgotPassword = async (email: string): Promise<{ success: boolean; error?: string; code?: string }> => {
     setIsLoading(true);
-    await new Promise((r) => setTimeout(r, 600));
+    await new Promise((r) => setTimeout(r, 450));
     setIsLoading(false);
 
     const user = users.find((u) => u.email.toLowerCase() === email.trim().toLowerCase());
@@ -276,17 +384,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     newPassword: string
   ): Promise<{ success: boolean; error?: string }> => {
     setIsLoading(true);
-    await new Promise((r) => setTimeout(r, 600));
+    await new Promise((r) => setTimeout(r, 450));
     setIsLoading(false);
 
-    if (code !== '882914' && code.length !== 6) {
+    if (code !== '882914') {
       return { success: false, error: 'Kode verifikasi reset salah atau kedaluwarsa.' };
     }
 
     setUsers((prev) =>
       prev.map((u) =>
         u.email.toLowerCase() === email.trim().toLowerCase()
-          ? { ...u, passwordHash: newPassword }
+          ? { ...u, passwordHash: hashSecretSync(newPassword) }
           : u
       )
     );
@@ -296,36 +404,126 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const updateProfile = (data: Partial<User>) => {
     if (!currentUser) return;
-    const updated = { ...currentUser, ...data };
-    setCurrentUser(updated);
-    setUsers((prev) => prev.map((u) => (u.id === currentUser.id ? updated : u)));
+    // Prevent self-escalation of role or active state through profile update
+    const { role: _r, active: _a, id: _id, ...safeData } = data;
+    setUsers((prev) =>
+      prev.map((u) =>
+        u.id === currentUser.id
+          ? {
+              ...u,
+              ...safeData,
+              passwordHash: safeData.passwordHash ? hashSecretSync(safeData.passwordHash) : u.passwordHash,
+            }
+          : u
+      )
+    );
   };
 
-  const addUser = (userData: Omit<User, 'id' | 'createdAt'>) => {
+  const toggleFavoriteItem = (menuItemId: string): boolean => {
+    if (!currentUser) return false;
+    const currentFavs = currentUser.favoriteItems || [];
+    const exists = currentFavs.includes(menuItemId);
+    const nextFavs = exists ? currentFavs.filter((id) => id !== menuItemId) : [...currentFavs, menuItemId];
+    setUsers((prev) =>
+      prev.map((u) => (u.id === currentUser.id ? { ...u, favoriteItems: nextFavs } : u))
+    );
+    return !exists;
+  };
+
+  const hasPermission = useCallback(
+    (permission: Permission): boolean => {
+      return checkPermission(currentUser, permission, rolePermissions);
+    },
+    [currentUser, rolePermissions]
+  );
+
+  const addUser = (userData: Omit<User, 'id' | 'createdAt'>): { success: boolean; error?: string } => {
+    if (!hasPermission('staff:manage')) {
+      return { success: false, error: 'Tidak memiliki izin menambah akun pengguna.' };
+    }
+    if (userData.role === 'owner' && currentUser?.role !== 'owner') {
+      return { success: false, error: 'Hanya Owner yang dapat membuat akun dengan role Owner.' };
+    }
     const newUser: User = {
       ...userData,
       id: 'usr-' + Date.now(),
+      passwordHash: userData.passwordHash ? hashSecretSync(userData.passwordHash) : hashSecretSync('123456'),
+      pin: userData.pin ? hashSecretSync(userData.pin) : undefined,
       createdAt: new Date().toISOString().split('T')[0],
     };
     setUsers((prev) => [...prev, newUser]);
+    return { success: true };
   };
 
-  const updateUser = (id: string, data: Partial<User>) => {
-    setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, ...data } : u)));
-    if (currentUser?.id === id) {
-      setCurrentUser((prev) => (prev ? { ...prev, ...data } : null));
+  const updateUser = (id: string, data: Partial<User>): { success: boolean; error?: string } => {
+    const target = users.find((u) => u.id === id);
+    if (!target) return { success: false, error: 'Pengguna tidak ditemukan.' };
+    if (target.role === 'owner' && currentUser?.role !== 'owner') {
+      return { success: false, error: 'General Manager tidak diizinkan mengubah data atau akses Owner.' };
     }
-  };
-
-  const deleteUser = (id: string) => {
-    setUsers((prev) => prev.filter((u) => u.id !== id));
-  };
-
-  const toggleUserActive = (id: string) => {
+    if (data.role === 'owner' && currentUser?.role !== 'owner') {
+      return { success: false, error: 'Hanya Owner yang dapat menetapkan role Owner.' };
+    }
     setUsers((prev) =>
-      prev.map((u) => (u.id === id ? { ...u, active: !u.active } : u))
+      prev.map((u) =>
+        u.id === id
+          ? {
+              ...u,
+              ...data,
+              passwordHash: data.passwordHash ? hashSecretSync(data.passwordHash) : u.passwordHash,
+              pin: data.pin ? hashSecretSync(data.pin) : u.pin,
+            }
+          : u
+      )
     );
+    return { success: true };
   };
+
+  const deleteUser = (id: string): { success: boolean; error?: string } => {
+    const target = users.find((u) => u.id === id);
+    if (!target) return { success: false, error: 'Pengguna tidak ditemukan.' };
+    if (target.role === 'owner') {
+      return { success: false, error: 'Akun Owner tidak boleh dihapus demi keamanan sistem.' };
+    }
+    if (!hasPermission('staff:manage')) {
+      return { success: false, error: 'Tidak memiliki izin menghapus akun.' };
+    }
+    setUsers((prev) => prev.filter((u) => u.id !== id));
+    return { success: true };
+  };
+
+  const toggleUserActive = (id: string): { success: boolean; error?: string } => {
+    const target = users.find((u) => u.id === id);
+    if (!target) return { success: false, error: 'Pengguna tidak ditemukan.' };
+    if (target.role === 'owner' && currentUser?.role !== 'owner') {
+      return { success: false, error: 'General Manager tidak boleh menonaktifkan akun Owner.' };
+    }
+    if (target.id === currentUser?.id) {
+      return { success: false, error: 'Anda tidak dapat menonaktifkan akun Anda sendiri.' };
+    }
+    setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, active: !u.active } : u)));
+    return { success: true };
+  };
+
+  const updateRolePermissions = (role: UserRole, permissions: Permission[]): { success: boolean; error?: string } => {
+    if (currentUser?.role !== 'owner') {
+      return { success: false, error: 'Hanya Owner yang dapat mengubah matriks Role & Permission.' };
+    }
+    if (role === 'owner') {
+      return { success: false, error: 'Hak akses Owner bersifat penuh dan tidak dapat dibatasi.' };
+    }
+    // Enforce invariant: non-owner roles can never receive owner-security permissions
+    const forbiddenForNonOwner: Permission[] = ['staff:manage_security', 'roles:manage', 'settings:business_security'];
+    const sanitizedPerms = permissions.filter((p) => !forbiddenForNonOwner.includes(p));
+    setRolePermissions((prev) => ({
+      ...prev,
+      [role]: sanitizedPerms,
+    }));
+    return { success: true };
+  };
+
+  // Expose sanitized users list (without exposing password hashes or raw PINs to components)
+  const safeUsers = users.map(sanitizeUserForSession);
 
   return (
     <AuthContext.Provider
@@ -333,6 +531,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         currentUser,
         isAuthenticated: !!currentUser,
         isLoading,
+        sessionToken: session?.token || null,
+        login,
         loginCustomer,
         registerCustomer,
         loginStaff,
@@ -340,11 +540,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         forgotPassword,
         resetPassword,
         updateProfile,
-        users,
+        toggleFavoriteItem,
+        users: safeUsers,
         addUser,
         updateUser,
         deleteUser,
         toggleUserActive,
+        rolePermissions,
+        updateRolePermissions,
+        hasPermission,
       }}
     >
       {children}

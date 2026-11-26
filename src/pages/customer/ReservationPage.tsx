@@ -1,17 +1,19 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCafe } from '../../context/CafeContext';
+import { useAuth } from '../../context/AuthContext';
 import { TableZone } from '../../types';
 
 export const ReservationPage: React.FC = () => {
   const { createReservation, addToast } = useCafe();
+  const { currentUser } = useAuth();
   const navigate = useNavigate();
 
-  const [guestName, setGuestName] = useState('Sarah Amelia');
-  const [guestPhone, setGuestPhone] = useState('0812-9876-5432');
-  const [guestEmail, setGuestEmail] = useState('sarah.amelia@gmail.com');
+  const [guestName, setGuestName] = useState(currentUser?.name || '');
+  const [guestPhone, setGuestPhone] = useState(currentUser?.phone || '');
+  const [guestEmail, setGuestEmail] = useState(currentUser?.email || '');
   const [guestCount, setGuestCount] = useState<number>(4);
-  const [date, setDate] = useState<string>('2024-10-24');
+  const [date, setDate] = useState<string>(new Date().toISOString().split('T')[0]);
   const [timeSlot, setTimeSlot] = useState<string>('15:30 WIB');
   const [zone, setZone] = useState<TableZone>('indoor');
   const [specialRequest, setSpecialRequest] = useState<string>('Mohon meja dekat tanaman monstera dan sediakan kursi bayi jika ada.');
@@ -58,6 +60,7 @@ export const ReservationPage: React.FC = () => {
     const zoneLabel = zones.find((z) => z.id === zone)?.title || 'Zona A — Indoor Botanical';
 
     const newRes = createReservation({
+      customerId: currentUser?.role === 'customer' ? currentUser.id : undefined,
       guestName,
       guestPhone,
       guestEmail,

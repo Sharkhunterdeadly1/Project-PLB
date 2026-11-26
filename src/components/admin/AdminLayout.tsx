@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { AdminSidebar } from './AdminSidebar';
 import { AdminHeader } from './AdminHeader';
-import { RoleSwitcher } from '../common/RoleSwitcher';
 import { ToastContainer } from '../common/ToastContainer';
 
 export const AdminLayout: React.FC = () => {
@@ -25,7 +24,6 @@ export const AdminLayout: React.FC = () => {
         </div>
       </main>
 
-      <RoleSwitcher />
       <ToastContainer />
     </div>
   );
